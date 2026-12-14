@@ -1,0 +1,214 @@
+.hero__menu {
+  --edge: min(var(--gutter), clamp(0.625rem, 20vw - 3.875rem, 1rem));
+  position: fixed;
+  z-index: 10;
+  top: var(--edge);
+  left: 50%;
+  translate: -50% 0;
+  width: min(22.375rem, 100% - 2 * var(--edge));
+  max-height: calc(100dvh - 2 * var(--edge));
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: 0.5rem;
+  background: var(--color-cream);
+  color: var(--color-ink);
+  text-align: left;
+}
+
+.menu-reveal {
+  display: grid;
+  /* The fractional grid row shrinks faster than its container. Clip only at the panel edge. */
+  overflow: clip;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 600ms ease-in-out;
+}
+
+.menu-reveal[data-open='true'] {
+  grid-template-rows: 1fr;
+}
+
+.menu-reveal > nav {
+  min-height: 0;
+}
+
+@media (min-width: 24.375rem) {
+  .hero__menu {
+    --edge: var(--gutter);
+  }
+}
+
+.menu-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0.625rem 0.625rem 1.25rem;
+}
+
+.menu-bar img {
+  width: 6.0625rem;
+}
+
+.menu-bar button {
+  display: grid;
+  place-items: center;
+  width: 2.625rem;
+  aspect-ratio: 1;
+  border-radius: 0.25rem;
+  background: var(--color-ink);
+  cursor: pointer;
+}
+
+.menu-links {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2.5rem;
+  padding: 3.125rem 0 1rem;
+  font-size: 1.5rem;
+  line-height: 1.8125rem;
+  letter-spacing: -0.02em;
+  -webkit-font-smoothing: antialiased;
+}
+
+.menu-links a,
+.menu-art {
+  opacity: 0;
+  transition: opacity 340ms cubic-bezier(0.3, 0, 0.25, 1);
+}
+
+.menu-links a:nth-child(even) {
+  --entry-offset: 0.9375rem;
+}
+
+.menu-reveal[data-open='true'] .menu-links a {
+  opacity: 1;
+  transition:
+    opacity 540ms ease-in-out var(--reveal-delay),
+    translate 540ms ease-in-out var(--reveal-delay);
+}
+
+.menu-links a:nth-child(1) {
+  --reveal-delay: 150ms;
+  margin-left: 2.75rem;
+}
+.menu-links a:nth-child(2) {
+  --reveal-delay: 240ms;
+  margin-left: min(11.625rem, 54%);
+}
+.menu-links a:nth-child(3) {
+  --reveal-delay: 330ms;
+  margin-left: 3.5rem;
+}
+.menu-links a:nth-child(4) {
+  --reveal-delay: 420ms;
+  margin-left: max(0rem, 100% - 10.8125rem);
+}
+
+@media (min-width: 64rem) and (hover: hover) and (pointer: fine) {
+  .menu-links a:hover {
+    color: color-mix(in srgb, var(--color-ink) 70%, transparent);
+  }
+}
+
+.menu-art {
+  display: block;
+  position: relative;
+  container-type: size;
+  height: clamp(6rem, 100dvh - 2 * var(--edge) - 22.75rem, 15.8125rem);
+  outline-offset: -0.25rem;
+}
+
+.menu-art__slide {
+  position: absolute;
+  inset: 0;
+  transform: translateY(0);
+  transition: transform 860ms cubic-bezier(0.32, 0, 0.16, 1) 390ms;
+}
+
+.menu-reveal[data-open='true'] .menu-art {
+  opacity: 1;
+  transition: opacity 660ms ease-in-out 390ms;
+}
+
+@starting-style {
+  .menu-reveal[data-open='true'] .menu-links a {
+    translate: var(--entry-offset, -0.9375rem) 0;
+  }
+
+  .menu-reveal[data-open='true'] .menu-links a,
+  .menu-reveal[data-open='true'] .menu-art {
+    opacity: 0;
+  }
+
+  .menu-art__slide {
+    transform: translateY(82%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-reveal[data-open='true'] .menu-links a,
+  .menu-reveal[data-open='true'] .menu-art,
+  .menu-art__slide {
+    transition-delay: 0s;
+  }
+}
+
+.menu-art [data-art] {
+  position: absolute;
+  width: min(18.5rem, 117cqh, 100%);
+  aspect-ratio: 296 / 238;
+  top: 19.76%;
+  left: calc(50% - 0.1875rem);
+  translate: -50% 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(86%);
+  transition:
+    opacity 240ms ease-out,
+    transform 420ms cubic-bezier(0.55, 0, 0.85, 0.45);
+}
+
+.menu-art [data-visible='true'] {
+  z-index: 1;
+  opacity: 1;
+  transform: translateY(0);
+  transition:
+    transform 780ms cubic-bezier(0.3, 0, 0.16, 1),
+    opacity 600ms ease-in-out;
+}
+
+@media (width < 64rem), (hover: none), (pointer: coarse) {
+  .menu-art [data-visible='true'] {
+    transition-duration: 280ms, 220ms;
+  }
+}
+
+.menu-art [data-art]:not([data-art='gallery']) {
+  scale: -1 1;
+}
+.menu-art img {
+  position: absolute;
+}
+[data-art='marmorino'] img {
+  width: 91.87%;
+  height: 114.25%;
+  left: 1.98%;
+  top: -0.04%;
+}
+[data-art='scagliola'] img {
+  width: 59.28%;
+  height: 132.09%;
+  left: 20.36%;
+  top: -12.21%;
+}
+[data-art='liquid-marble'] img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+[data-art='gallery'] img {
+  width: 73.81%;
+  height: 113.87%;
+  left: 13.1%;
+  top: 0;
+}

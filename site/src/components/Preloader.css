@@ -1,0 +1,158 @@
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  overflow: hidden;
+}
+
+.preloader__mask {
+  width: 100vw;
+  max-width: none;
+  aspect-ratio: 16 / 9;
+  box-shadow: 0 0 0 100vmax white;
+}
+
+.preloader__progress {
+  position: absolute;
+  bottom: min(7.777778dvh, 5.25rem);
+  color: #434343;
+  font-size: clamp(2rem, 4.21875vw, 5.0625rem);
+  font-weight: 400;
+  line-height: 0.925926;
+  letter-spacing: -0.074074em;
+  white-space: nowrap;
+}
+
+main[data-intro='loading'] .preloader__progress {
+  animation: progress-in 280ms 100ms ease-out both;
+}
+
+main[data-intro='opening'] .preloader__progress {
+  animation: progress-out 620ms cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+
+main[data-intro='opening'] .preloader {
+  --zoom-duration: 1550ms;
+  animation: mask-out var(--zoom-duration) ease-in-out both;
+}
+
+main[data-intro='opening'] .preloader__mask {
+  animation: open-noma var(--zoom-duration) cubic-bezier(0.52, 0, 0.76, 0.44)
+    both;
+}
+
+@keyframes progress-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes progress-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* A single transform curve keeps the zoom moving. The offset is applied
+   before scaling, so the centre drifts toward (1150, 570) inside the M. */
+@keyframes open-noma {
+  from {
+    transform: scale(1) translate(0%, 0%);
+  }
+  to {
+    transform: scale(9.5) translate(-9.895833%, -2.777778%);
+  }
+}
+
+@keyframes mask-out {
+  0%,
+  72% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* In the 1920 × 1080 SVG the word spans x=146…1774.83, y=371…708. */
+@media (width < 64rem) {
+  .preloader {
+    --word-inset: 1rem;
+    --zoom: 28;
+  }
+
+  .preloader__mask {
+    width: calc((100vw - 2 * var(--word-inset)) * 1920 / 1628.83);
+    outline: 2px solid white;
+    outline-offset: -1px;
+    translate: -0.021615% 0.046296%;
+    transform-origin: 59.895833% 52.777778%;
+  }
+
+  .preloader__progress {
+    bottom: min(2.5rem, 8dvh);
+    font-size: 2.5rem;
+    line-height: 4.6875rem;
+    letter-spacing: -0.375rem;
+  }
+
+  .preloader__percent::before {
+    content: ' ';
+    white-space: pre;
+  }
+
+  main[data-intro='opening'] .preloader__mask {
+    animation-name: open-noma-portrait;
+  }
+}
+
+/* Keep adjacent digits separate at the smaller phone size. */
+@media (width < 48rem) {
+  .preloader__progress {
+    letter-spacing: -0.075em;
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  .preloader {
+    --word-inset: 1.25rem;
+    --zoom: 17;
+  }
+
+  .preloader__progress {
+    bottom: min(6.25rem, 10dvh);
+    font-size: 4.375rem;
+  }
+}
+
+@media (width < 64rem) and (orientation: landscape) {
+  .preloader {
+    --zoom: 11;
+  }
+  .preloader__progress {
+    bottom: 3dvh;
+    font-size: min(2.5rem, 10dvh);
+    line-height: 1.1;
+    letter-spacing: -0.09em;
+  }
+}
+
+/* Keep the centre of M in view as the taller viewport fills. */
+@keyframes open-noma-portrait {
+  from {
+    transform: translate(0, 0) scale(1);
+  }
+  to {
+    transform: translate(-9.874218%, -2.824074%) scale(var(--zoom));
+  }
+}

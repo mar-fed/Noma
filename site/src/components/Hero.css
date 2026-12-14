@@ -1,0 +1,159 @@
+.hero {
+  /* Один шаг соответствует изменению на 1px между макетами 390 и 768. */
+  --step: calc((100vw - 24.375rem) / 378);
+  --title-size: calc(2.8125rem + 26 * var(--step));
+  --title-spacing: calc(-0.125rem - 2 * var(--step));
+  --title-width: calc(17.1875rem + 147 * var(--step));
+  --title-height: calc(5.0625rem + 50 * var(--step));
+  --row-offset: calc(2.5rem + 27 * var(--step));
+  --body-size: max(0.875rem, 1rem + 6 * var(--step));
+  --gutter: calc(1rem + 4 * var(--step));
+  --bottom: calc(5rem + 4 * var(--step));
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1.5625rem;
+  height: 100vh;
+  height: 100dvh;
+  padding: 0 var(--gutter) min(var(--bottom), 12dvh);
+  background: var(--color-beige);
+  color: white;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.hero__video {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+.hero__title {
+  display: grid;
+  grid-template-rows: var(--row-offset) 1fr;
+  justify-items: center;
+  align-items: start;
+  flex: none;
+  width: var(--title-width);
+  height: var(--title-height);
+  font-size: var(--title-size);
+  font-weight: 400;
+  letter-spacing: var(--title-spacing);
+  line-height: 0.91;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .hero__title span {
+    text-box: trim-both cap alphabetic;
+    margin-top: 0.0625rem;
+  }
+}
+
+.hero__description {
+  font-family: 'Sk-Modernist', sans-serif;
+  font-weight: 400;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-size: var(--body-size);
+  line-height: 1.14;
+}
+
+@media (min-width: 48rem) {
+  .hero {
+    /* Интерполяция от планшета 768 до десктопа 1920. */
+    --step: calc((100vw - 48rem) / 1152);
+    --title-size: calc(4.4375rem + 19 * var(--step));
+    --title-spacing: calc(-0.25rem - var(--step));
+    --title-width: calc(26.375rem + 229 * var(--step));
+    --title-height: calc(8.1875rem + 35 * var(--step));
+    --row-offset: calc(4.1875rem + 16 * var(--step));
+    --body-size: calc(1.375rem + 2 * var(--step));
+    --gutter: calc(1.25rem + 20 * var(--step));
+    --bottom: 5.25rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero {
+    --bottom: calc(3rem + 19 * var(--step));
+
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-end;
+    text-align: left;
+  }
+
+  .hero__title {
+    justify-items: start;
+    line-height: 0.888889;
+  }
+
+  @supports (text-box: trim-both cap alphabetic) {
+    .hero__title span:last-child {
+      margin-top: 0;
+    }
+  }
+
+  .hero__description {
+    width: 14.208333em;
+    margin-bottom: 0.708333em;
+    letter-spacing: -0.041667em;
+    line-height: 1.166667;
+  }
+}
+
+.hero__description span {
+  display: block;
+}
+.hero__description span + br {
+  display: none;
+}
+
+[data-intro='loading'] .hero > :not(video),
+[data-intro='opening'] .hero > :not(video) {
+  visibility: hidden;
+}
+
+[data-intro='entering'] .hero {
+  --hero-entrance: 1200ms cubic-bezier(0.34, 0, 0.16, 1) both;
+}
+
+[data-intro='entering'] .hero__menu {
+  animation: menu-enter var(--hero-entrance);
+}
+[data-intro='entering'] .hero__title span,
+[data-intro='entering'] .hero__description span {
+  animation: line-enter var(--hero-entrance);
+}
+[data-intro='entering'] .hero__title span {
+  --line-shift: 1em;
+}
+
+@keyframes menu-enter {
+  from {
+    transform: translateY(calc(-100% - var(--gutter)));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes line-enter {
+  from {
+    transform: translateY(var(--line-shift, 100%));
+    clip-path: inset(-3% -5% 105%);
+  }
+  to {
+    transform: translateY(0);
+    clip-path: inset(-3% -5% -40%);
+  }
+}

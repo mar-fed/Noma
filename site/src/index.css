@@ -1,0 +1,45 @@
+@import 'tailwindcss';
+
+@font-face {
+  font-family: 'Sk-Modernist';
+  src: url('/fonts/Sk-Modernist-Regular.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: 'Sk-Modernist', sans-serif;
+  --color-ink: #1c1c1c;
+  --color-beige: #c0b8b0;
+  --color-cream: #f0ece7;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+}
+
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  color: var(--color-ink);
+  background: var(--color-cream);
+}
+
+/* От 1920 масштабируем все размеры в rem вместе с шириной окна. */
+@media (min-width: 120rem) {
+  html {
+    font-size: 0.833333333vw;
+  }
+}
+
+/* Уважать системную настройку «уменьшить движение» — гасит все reveal-переходы
+   и анимации (см. src/lib/anim.tsx). */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
