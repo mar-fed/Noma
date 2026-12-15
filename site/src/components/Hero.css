@@ -19,6 +19,8 @@
   gap: 1.5625rem;
   height: 100vh;
   height: 100dvh;
+  /* Keep the entering text from extending the page below the viewport. */
+  overflow: hidden;
   padding: 0 var(--gutter) min(var(--bottom), 12dvh);
   background: var(--color-beige);
   color: white;
