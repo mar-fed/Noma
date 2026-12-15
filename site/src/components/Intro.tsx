@@ -4,11 +4,14 @@ import grey from '../assets/intro/stone-2.png'
 import sand from '../assets/intro/stone-3.png'
 import cream from '../assets/intro/stone-4.png'
 import white from '../assets/intro/stone-5.png'
+import { bindIntroPointer, type PointerEffect } from './introPointer'
 import './Intro.css'
 
-export default function Intro() {
+export default function Intro({ effect = 'depth' }: { effect?: PointerEffect }) {
   const section = useRef<HTMLElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
+
+  useLayoutEffect(() => bindIntroPointer(section.current!, effect), [effect])
 
   useLayoutEffect(() => {
     const block = section.current!
@@ -64,6 +67,7 @@ export default function Intro() {
     <section
       ref={section}
       id="intro"
+      data-effect={effect}
       className="intro"
       aria-labelledby="intro-title"
     >

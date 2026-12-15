@@ -100,6 +100,8 @@
 }
 
 .intro__stone--orange {
+  --travel-x: 40;
+  --travel-y: 30;
   --distance: 120;
   --x: calc(
     113.5 * var(--mobile) + 222 * var(--tablet) + 414.5 * var(--desktop)
@@ -111,6 +113,8 @@
 }
 
 .intro__stone--grey {
+  --travel-x: 25;
+  --travel-y: 18;
   --distance: 75;
   --x: calc(
     -138.5 * var(--mobile) - 268 * var(--tablet) - 520 * var(--desktop)
@@ -122,6 +126,8 @@
 }
 
 .intro__stone--sand {
+  --travel-x: 30;
+  --travel-y: 22;
   --distance: 90;
   --x: calc(
     -34.5 * var(--mobile) - 55.04 * var(--tablet) - 82.73 * var(--desktop)
@@ -133,6 +139,8 @@
 }
 
 .intro__stone--cream {
+  --travel-x: 15;
+  --travel-y: 10;
   --distance: 45;
   --x: calc(
     -114.5 * var(--mobile) - 274 * var(--tablet) - 610 * var(--desktop)
@@ -145,6 +153,8 @@
 }
 
 .intro__stone--white {
+  --travel-x: 15;
+  --travel-y: 10;
   --distance: 45;
   --x: calc(134.5 * var(--mobile) + 319 * var(--tablet) + 676 * var(--desktop));
   --y: calc(
@@ -154,4 +164,25 @@
   filter: blur(
     calc(1.017 * var(--mobile) + 1.017 * var(--tablet) + 4.5 * var(--desktop))
   );
+}
+
+/* translate и rotate работают независимо от transform при прокрутке. */
+@media (min-width: 64rem) and (any-hover: hover) and (any-pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .intro__stone {
+    --direction: 1;
+    --step: calc(var(--motion-unit) * var(--direction));
+    translate:
+      calc(-50% + var(--pointer-x, 0) * var(--travel-x) * var(--step))
+      calc(-50% + var(--pointer-y, 0) * var(--travel-y) * var(--step));
+    transition: translate 800ms cubic-bezier(0.2, 0.7, 0.2, 1),
+                rotate 800ms cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+
+  .intro[data-effect='depth'] :is(.intro__stone--cream, .intro__stone--white) {
+    --direction: -1;
+  }
+
+  .intro[data-effect='rotate'] .intro__stone {
+    rotate: calc(var(--pointer-x, 0) * var(--travel-x) * 0.075deg);
+  }
 }
