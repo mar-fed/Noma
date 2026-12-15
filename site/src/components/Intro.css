@@ -1,0 +1,158 @@
+.intro {
+  /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
+  --unit: min(0.0625rem, 100vw / 390);
+  --from-mobile: clamp(0px, (100vw - 24.375rem) / 378, var(--unit));
+  --desktop: clamp(0px, (100vw - 48rem) / 1152, var(--unit));
+  --tablet: calc(var(--from-mobile) - var(--desktop));
+  --mobile: calc(var(--unit) - var(--from-mobile));
+  --motion-unit: calc(
+    (74 * var(--mobile) + 131 * var(--tablet) + 218 * var(--desktop)) / 218
+  );
+  --scene-height: calc(
+    510 * var(--mobile) + 810 * var(--tablet) + 920 * var(--desktop)
+  );
+
+  display: grid;
+  place-items: center;
+  height: 100vh;
+  height: 100dvh;
+  overflow: clip;
+  background: white;
+}
+
+.intro__composition {
+  position: relative;
+  /* Отношение высоты окна к высоте композиции с запасом по краям. */
+  scale: min(1, tan(atan2(100dvh, var(--scene-height))));
+}
+
+.intro__title {
+  display: grid;
+  justify-items: center;
+  font-size: calc(
+    74 * var(--mobile) + 131 * var(--tablet) + 218 * var(--desktop)
+  );
+  line-height: calc(
+    65 * var(--mobile) + 115 * var(--tablet) + 188 * var(--desktop)
+  );
+  letter-spacing: calc(
+    -3.390625 * var(--mobile) - 6 * var(--tablet) - 8 * var(--desktop)
+  );
+  font-weight: 400;
+  text-transform: uppercase;
+  color: var(--color-ink);
+  opacity: 0.9;
+  translate: calc(2 * var(--desktop)) 0;
+}
+
+@supports (text-box: trim-both cap alphabetic) {
+  .intro__title {
+    grid-auto-rows: 1lh;
+    align-items: center;
+  }
+
+  .intro__line > span {
+    text-box: trim-both cap alphabetic;
+    translate: 0 0.069em;
+  }
+}
+
+.intro__line {
+  display: grid;
+  align-items: center;
+  height: 1lh;
+  overflow: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .intro__title:not([data-revealed]) .intro__line > span {
+    transform: translateY(1lh);
+  }
+
+  .intro__title[data-revealed] .intro__line > span {
+    animation: intro-rise var(--entrance);
+  }
+
+  .intro__stone {
+    transform: translateY(
+      calc(var(--parallax, 0) * var(--distance) * var(--motion-unit))
+    );
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    transform: translateY(1lh);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Координаты центров камней относительно центра заголовка. */
+.intro__stone {
+  position: absolute;
+  left: calc(50% + var(--x));
+  top: calc(50% + var(--y));
+  translate: -50% -50%;
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+.intro__stone--orange {
+  --distance: 120;
+  --x: calc(
+    113.5 * var(--mobile) + 222 * var(--tablet) + 414.5 * var(--desktop)
+  );
+  --y: calc(
+    97.5 * var(--mobile) + 143 * var(--tablet) + 201.5 * var(--desktop)
+  );
+  width: calc(81 * var(--mobile) + 134 * var(--tablet) + 267 * var(--desktop));
+}
+
+.intro__stone--grey {
+  --distance: 75;
+  --x: calc(
+    -138.5 * var(--mobile) - 268 * var(--tablet) - 520 * var(--desktop)
+  );
+  --y: calc(
+    -131.5 * var(--mobile) - 302 * var(--tablet) - 308 * var(--desktop)
+  );
+  width: calc(49 * var(--mobile) + 80 * var(--tablet) + 160 * var(--desktop));
+}
+
+.intro__stone--sand {
+  --distance: 90;
+  --x: calc(
+    -34.5 * var(--mobile) - 55.04 * var(--tablet) - 82.73 * var(--desktop)
+  );
+  --y: calc(
+    32.5 * var(--mobile) + 69.96 * var(--tablet) + 95.54 * var(--desktop)
+  );
+  width: calc(25 * var(--mobile) + 45 * var(--tablet) + 88 * var(--desktop));
+}
+
+.intro__stone--cream {
+  --distance: 45;
+  --x: calc(
+    -114.5 * var(--mobile) - 274 * var(--tablet) - 610 * var(--desktop)
+  );
+  --y: calc(200.5 * var(--mobile) + 296 * var(--tablet) + 290 * var(--desktop));
+  width: calc(31 * var(--mobile) + 68 * var(--tablet) + 140 * var(--desktop));
+  filter: blur(
+    calc(1.243 * var(--mobile) + 2.2 * var(--tablet) + 5.5 * var(--desktop))
+  );
+}
+
+.intro__stone--white {
+  --distance: 45;
+  --x: calc(134.5 * var(--mobile) + 319 * var(--tablet) + 676 * var(--desktop));
+  --y: calc(
+    -192.5 * var(--mobile) - 254.5 * var(--tablet) - 284.5 * var(--desktop)
+  );
+  width: calc(31 * var(--mobile) + 60 * var(--tablet) + 88 * var(--desktop));
+  filter: blur(
+    calc(1.017 * var(--mobile) + 1.017 * var(--tablet) + 4.5 * var(--desktop))
+  );
+}

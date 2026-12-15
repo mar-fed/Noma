@@ -1,4 +1,5 @@
 .hero {
+  z-index: 1;
   /* Один шаг соответствует изменению на 1px между макетами 390 и 768. */
   --step: calc((100vw - 24.375rem) / 378);
   --title-size: calc(2.8125rem + 26 * var(--step));
@@ -125,16 +126,12 @@
   visibility: hidden;
 }
 
-[data-intro='entering'] .hero {
-  --hero-entrance: 1200ms cubic-bezier(0.34, 0, 0.16, 1) both;
-}
-
 [data-intro='entering'] .hero__menu {
-  animation: menu-enter var(--hero-entrance);
+  animation: menu-enter var(--entrance);
 }
 [data-intro='entering'] .hero__title span,
 [data-intro='entering'] .hero__description span {
-  animation: line-enter var(--hero-entrance);
+  animation: line-enter var(--entrance);
 }
 [data-intro='entering'] .hero__title span {
   --line-shift: 1em;

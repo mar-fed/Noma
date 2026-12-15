@@ -156,3 +156,7 @@ main[data-intro='opening'] .preloader__mask {
     transform: translate(-9.874218%, -2.824074%) scale(var(--zoom));
   }
 }
+
+html:has(main[data-intro='loading'], main[data-intro='opening']) {
+  overflow: hidden;
+}
