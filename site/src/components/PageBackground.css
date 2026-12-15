@@ -1,0 +1,72 @@
+/* Фон остаётся под всеми секциями, включая локальный просмотр выхода из Intro. */
+body {
+  isolation: isolate;
+}
+
+.page-background {
+  position: fixed;
+  inset: 0;
+  min-height: 100dvh;
+  overflow: hidden;
+  z-index: -1;
+  pointer-events: none;
+  background: white;
+}
+
+.page-background :where(svg) {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: black;
+  stroke-linecap: round;
+  opacity: 0.1;
+}
+
+@media (width < 48rem) {
+  .page-background__tablet,
+  .page-background__desktop {
+    display: none;
+  }
+}
+
+@media (48rem <= width < 64rem) {
+  .page-background__mobile,
+  .page-background__desktop {
+    display: none;
+  }
+}
+
+@media (width >= 64rem) {
+  .page-background__mobile,
+  .page-background__tablet {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-background path {
+    stroke-dasharray: 1 1;
+    animation-name: trace-contour;
+    animation-iteration-count: infinite;
+    animation-timing-function: linear;
+  }
+}
+
+/* Небольшое перекрытие фаз у краёв мобильного и планшетного рисунков. */
+@media (width < 64rem) and (prefers-reduced-motion: no-preference) {
+  .page-background path {
+    --dash: 1.2;
+    stroke-dasharray: var(--dash) 1;
+  }
+}
+
+/* Начало и конец совпадают с точностью до полного периода штриха. */
+@keyframes trace-contour {
+  from {
+    stroke-dashoffset: var(--dash, 1);
+  }
+  to {
+    stroke-dashoffset: -1;
+  }
+}

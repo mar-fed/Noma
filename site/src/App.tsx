@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
+import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
 import {
   rememberIntro,
@@ -38,6 +39,7 @@ function App({ replay = false }: { replay?: boolean }) {
 
   return (
     <main data-intro={phase}>
+      {!replay && <PageBackground />}
       <Hero showMenu videoRef={video} onEntered={() => setPhase('ready')} />
       {!replay && <Intro />}
       {(phase === 'loading' || phase === 'opening') && (
