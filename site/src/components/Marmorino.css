@@ -57,7 +57,8 @@
   /* На альбомном планшете не оставляем заголовок под меню в конце
      страницы. На низких телефонах сохраняем место для самой птицы. */
   @media (orientation: landscape) and (height >= 37.5rem) {
-    .marmorino:last-child {
+    .marmorino:last-child,
+    .marmorino-pin > .marmorino {
       max-height: max(100dvh, calc(0.75 * var(--composition-height)));
     }
   }

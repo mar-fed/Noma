@@ -1,0 +1,212 @@
+.marmorino-stage::after {
+  content: '';
+  display: block;
+  height: 105svh;
+}
+.marmorino-pin {
+  position: sticky;
+  top: 0;
+}
+.application {
+  --opening: 0;
+  /* Нижняя точка эллипса неподвижна (1862 / 1080 в раскадровке).
+     При 1920 × 1080 радиусы по вертикали в ключевых кадрах 509,5 и 861 px. */
+  --base: calc(100dvh * 1862 / 1080);
+  --ratio: max(1, tan(atan2(78dvw, 100dvh)));
+  --half: calc(50vw / var(--ratio));
+  --end: calc(
+    (var(--base) + var(--half) * tan(atan2(var(--half), var(--base)))) / 2 + 2px
+  );
+  --start: calc((var(--base) - 100dvh) / 2);
+  --radius: calc(var(--start) + (var(--end) - var(--start)) * var(--opening));
+  clip-path: ellipse(
+    calc(var(--radius) * var(--ratio)) var(--radius) at 50%
+      calc(var(--base) - var(--radius))
+  );
+  position: absolute;
+  inset: auto 0 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: flex-start;
+  isolation: isolate;
+  background: #151515;
+  color: white;
+  --edge: calc(16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop));
+  padding: var(--edge);
+}
+.application picture {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+}
+.application picture img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+@media (aspect-ratio <= 3/5) {
+  /* Мобильный кадр заполняет поля сверху и снизу. Совмещаем с ним
+     скульптуру из оригинала 3426 × 1927 по высоте и положению. */
+  .application picture {
+    background: center / cover url('../assets/application-mobile.png');
+  }
+  .application picture img {
+    position: absolute;
+    top: 21.48%;
+    left: 0;
+    height: 58.61%;
+    mask-image: linear-gradient(transparent, black 8%, black 95%, transparent);
+  }
+}
+@media (aspect-ratio > 16/9) {
+  .application picture {
+    background: center / cover url('../assets/application.jpg');
+  }
+  .application picture img {
+    object-fit: contain;
+    mask-image: linear-gradient(
+      90deg,
+      transparent,
+      black 18%,
+      black 82%,
+      transparent
+    );
+    width: 178dvh;
+    margin-inline: auto;
+  }
+}
+.application__line {
+  display: block;
+  clip-path: inset(-0.09em -0.12em);
+}
+.application__line > span {
+  display: block;
+  white-space: nowrap;
+}
+.application h3 {
+  font-size: calc(
+    50 * var(--mobile) + 70 * var(--tablet) + 102 * var(--desktop)
+  );
+  letter-spacing: calc(-4 * var(--unit) - var(--desktop));
+  line-height: 1.1;
+  font-weight: 400;
+}
+.application__detail {
+  display: flex;
+  gap: calc(20 * var(--mobile) + 40 * var(--tablet) + 40 * var(--desktop));
+  align-items: flex-end;
+}
+.application__thumb {
+  width: calc(84 * var(--mobile) + 130 * var(--tablet) + 172 * var(--desktop));
+  height: auto;
+  flex: none;
+}
+@media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer:none) or (width > 85.375rem)) {
+  .application {
+    padding-top: calc(100 * var(--desktop));
+  }
+  .application__detail {
+    align-self: flex-end;
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    min-width: calc(259 * var(--desktop));
+    gap: min(4dvh, 40 * var(--desktop));
+  }
+  .application__thumb {
+    width: min(17dvh, 172 * var(--desktop));
+  }
+}
+/* На узком экране оставляем место под фиксированным меню. */
+@media (width < 64rem),
+  (aspect-ratio <= 6/5),
+  (pointer: coarse) and (width <= 85.375rem) {
+  .application {
+    padding-top: calc(var(--edge) + 70px);
+  }
+  .application__thumb {
+    width: min(
+      22vw,
+      14dvh,
+      84 * var(--mobile) + 130 * var(--tablet) + 172 * var(--desktop)
+    );
+  }
+}
+@media (orientation: landscape) and (height < 37.5rem) {
+  .application {
+    padding-top: var(--edge);
+  }
+  @media (width < 48rem) {
+    .application {
+      padding-top: calc(var(--edge) + 66px);
+    }
+  }
+  .application h3 {
+    font-size: 5vw;
+    letter-spacing: -0.05em;
+  }
+  .application__detail {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .application__thumb {
+    width: 18dvh;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .application:not([data-shown]) .application__detail,
+  .application:not([data-shown]) h3 {
+    visibility: hidden;
+  }
+  .application[data-shown] .application__line > span {
+    animation: marmorino-rise var(--entrance);
+  }
+  .application[data-shown] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fish-grow 2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+  }
+  .application[data-shown] .application__photo {
+    animation:
+      fish-unmask 2.75s step-end,
+      fish-fade 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+}
+@keyframes fish-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fish-grow {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes fish-unmask {
+  from {
+    mask: url(#fish-reveal);
+  }
+  to {
+    mask: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .marmorino-stage::after {
+    display: none;
+  }
+  .marmorino-pin,
+  .application {
+    position: relative;
+    top: auto !important;
+    clip-path: none;
+  }
+}

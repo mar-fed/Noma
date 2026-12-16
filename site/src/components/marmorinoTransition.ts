@@ -5,6 +5,7 @@ export function bindMarmorinoTransition(
   block: HTMLElement,
   title: HTMLElement,
 ) {
+  const flow = block.closest<HTMLElement>('.marmorino-stage') ?? block
   const about = document.getElementById('about')!
   const scene = about.querySelector<HTMLElement>('.about')!
   const vase = scene.querySelector<HTMLElement>('.about__vase')!
@@ -30,7 +31,7 @@ export function bindMarmorinoTransition(
 
   function clear() {
     overlap = lastShift = 0
-    block.style.removeProperty('margin-top')
+    flow.style.removeProperty('margin-top')
     block.style.removeProperty('--approach')
   }
 
@@ -57,7 +58,7 @@ export function bindMarmorinoTransition(
     before = Math.min(about.offsetHeight - height, height * 0.48)
     // Даже у последней секции движение должно завершиться до конца прокрутки.
     after = Math.min(height * 0.44, available - overlap - 1)
-    block.style.marginTop = -overlap + 'px'
+    flow.style.marginTop = -overlap + 'px'
     if (reduced.matches) {
       block.style.removeProperty('--approach')
       lastShift = 0

@@ -27,6 +27,8 @@ html::-webkit-scrollbar {
 }
 
 body {
+  --body-main-size: 16px;
+  --body-main-leading: 18px;
   --body-main-spacing: -0.6px;
   --entrance: 1200ms cubic-bezier(0.34, 0, 0.16, 1) both;
   margin: 0;
@@ -35,7 +37,17 @@ body {
   background: var(--color-cream);
 }
 
-.body-main {
+@media (width < 48rem) {
+  body {
+    --body-main-size: 12px;
+    --body-main-leading: 13px;
+  }
+}
+
+.body-main,
+.about__copy {
+  font-size: var(--body-main-size);
+  line-height: var(--body-main-leading);
   letter-spacing: var(--body-main-spacing);
 }
 
@@ -62,7 +74,8 @@ body {
 .hero,
 .intro,
 .about,
-.marmorino {
+.marmorino,
+.application {
   /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
   --unit: min(0.0625rem, 100vw / 390);
   --from-mobile: clamp(0px, (100vw - 24.375rem) / 378, var(--unit));
@@ -77,7 +90,8 @@ body {
   .hero,
   .intro,
   .about,
-  .marmorino {
+  .marmorino,
+  .application {
     --unit: calc(100vw / 1920);
     --desktop: var(--unit);
     --tablet: 0px;

@@ -35,9 +35,13 @@ function Mask({ children }: { children: string }) {
   )
 }
 
-export default function About() {
+export default function About({
+  bindMotion = bindAboutMotion,
+}: {
+  bindMotion?: typeof bindAboutMotion
+}) {
   const section = useRef<HTMLElement>(null)
-  useLayoutEffect(() => bindAboutMotion(section.current!), [])
+  useLayoutEffect(() => bindMotion(section.current!), [bindMotion])
 
   return (
     <section ref={section} id="about" aria-labelledby="about-title">

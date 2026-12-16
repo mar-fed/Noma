@@ -1,5 +1,5 @@
 .about {
-  --copy-height: 4.5rem;
+  --copy-height: calc(4 * var(--body-main-leading));
   --image-gap: calc(4 * var(--unit) + 12 * var(--desktop));
   --title-height: calc(
     24 * var(--mobile) + 38 * var(--tablet) + 74 * var(--desktop)
@@ -52,9 +52,6 @@
 .about__copy {
   margin-top: var(--copy-gap);
   text-align: center;
-  font-size: 1rem;
-  line-height: 1.125rem;
-  letter-spacing: var(--body-main-spacing);
 }
 
 .about__copy--mobile {
@@ -64,7 +61,7 @@
 .about__row {
   display: flex;
   justify-content: center;
-  gap: 0.125rem;
+  gap: 2px;
   translate: 0 -0.125rem;
 }
 
@@ -73,9 +70,9 @@
     display: grid;
     grid-template-columns: 1fr 1fr;
     /* Компенсируем изменение трекинга в самой длинной строке. */
-    width: calc(33.625rem + 78 * (0.0625rem + var(--body-main-spacing)));
+    width: calc(538px + 78 * (1px + var(--body-main-spacing)));
     text-align: left;
-    translate: calc(-22.5 * var(--desktop)) -0.125rem;
+    translate: max(-22.5px, -22.5 * var(--desktop)) -2px;
   }
 
   .about__row > :first-child {
@@ -85,7 +82,7 @@
 
 @media (width < 48rem) {
   .about {
-    --copy-height: calc(65 * var(--mobile) + 90 * var(--tablet));
+    --copy-height: calc(5 * var(--body-main-leading));
   }
 
   .about__copy--split {
@@ -94,8 +91,6 @@
 
   .about__copy--mobile {
     display: grid;
-    font-size: calc(12 * var(--mobile) + 16 * var(--tablet));
-    line-height: calc(var(--copy-height) / 5);
     white-space: pre;
   }
 }
