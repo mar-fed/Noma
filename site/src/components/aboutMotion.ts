@@ -1,8 +1,14 @@
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
-function smooth(x: number) {
+// Плавно набираем и сбрасываем скорость, середину проходим равномерно.
+function horizontalProgress(x: number) {
   const t = clamp(x)
-  // На границах перехода скорость и ускорение равны нулю.
-  return t ** 3 * (10 + t * (6 * t - 15))
+  const ramp = 0.32
+  const edge = Math.min(t, 1 - t)
+  const u = edge / ramp
+  // Интеграл smoothstep даёт непрерывные скорость и ускорение на стыках.
+  const distance = edge < ramp ? ramp * u ** 3 * (1 - u / 2) : edge - ramp / 2
+  const progress = distance / (1 - ramp)
+  return t < 0.5 ? progress : 1 - progress
 }
 
 // У краёв даём тексту время разойтись и собраться, не задевая вазу.
@@ -14,6 +20,22 @@ function verticalLift(distance: number, travel: number, lead: number) {
   if (remaining < 2 * lead)
     return travel - 2 * lead - remaining ** 2 / (4 * lead)
   return distance - lead
+}
+
+// Инерция и общий предел для подъёма текста и движения обеих половин.
+function advanceAbout(
+  current: number,
+  target: number,
+  height: number,
+  elapsed: number,
+) {
+  const dt = Math.min(40, Math.max(0, elapsed))
+  const delta = target - current
+  const ease = 1 - Math.exp(-dt / 165)
+  const cap = (Math.max(1, height) * dt) / 1000
+  const next =
+    current + Math.sign(delta) * Math.min(Math.abs(delta) * ease, cap)
+  return Math.abs(target - next) < 0.25 ? target : next
 }
 
 export function bindAboutMotion(section: HTMLElement) {
@@ -41,13 +63,14 @@ export function bindAboutMotion(section: HTMLElement) {
     }
 
     const target = Math.min(travel, Math.max(0, -top))
-    if (scheduled && target === position) return
+    if (scheduled && target === position) {
+      previousTime = 0
+      return
+    }
     const dt = previousTime ? time - previousTime : 16
     previousTime = time
-    // За 0,3 с закрываем более 99% расстояния независимо от частоты кадров.
-    position += (target - position) * (1 - Math.exp(-dt / 50))
-    if (Math.abs(target - position) < 0.25) position = target
-    else schedule()
+    position = advanceAbout(position, target, vase.offsetHeight, dt)
+    if (position !== target) schedule()
     const lift = verticalLift(position, travel, lead)
     scene.style.setProperty('--lift', -lift + 'px')
     for (const move of draw) move(position)
@@ -74,7 +97,7 @@ export function bindAboutMotion(section: HTMLElement) {
     const gap = image.height * 0.034
     const lastBottom = last.getBoundingClientRect().bottom
     lead = reduced.matches ? 0 : image.height * 0.24
-    const spread = image.height * 0.32
+    const spread = image.height * 0.44
     travel = reduced.matches ? 0 : lastBottom - image.top + gap + 2 * lead
 
     const center = bounds.left + bounds.width / 2
@@ -97,14 +120,15 @@ export function bindAboutMotion(section: HTMLElement) {
       const entryDelay = (a.top - heading.top) * 0.65
       // На телефоне абзац проходит за вазой. Схождение заголовка
       // привязываем к верхнему краю вазы, независимо от высоты абзаца.
-      const advance = line === title ? image.height * 0.12 : 0
+      // Сохраняем середину схождения заголовка при более длинном переходе.
+      const advance = line === title ? image.height * 0.06 : 0
       const exitDelay = (lastBottom - a.bottom) * 0.65 + advance
       const closeAt = phone
         ? lead + a.bottom - image.top - image.height * 0.05 - spread / 2
         : travel - exitDelay - spread
       return (distance: number) => {
-        const entry = smooth((distance - entryDelay) / spread)
-        const exit = smooth((closeAt + spread - distance) / spread)
+        const entry = horizontalProgress((distance - entryDelay) / spread)
+        const exit = horizontalProgress((closeAt + spread - distance) / spread)
         const amount = entry * exit
         const size = 1 - amount * (1 - scale)
         left.style.transform = `translateX(${dxLeft * amount}px) scale(${size})`
@@ -117,6 +141,7 @@ export function bindAboutMotion(section: HTMLElement) {
       Math.max(0, -section.getBoundingClientRect().top),
     )
     cancelAnimationFrame(frame)
+    previousTime = 0
     frame = 0
     update(performance.now())
   }

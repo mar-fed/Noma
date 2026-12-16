@@ -54,7 +54,7 @@
   text-align: center;
   font-size: 1rem;
   line-height: 1.125rem;
-  letter-spacing: -0.0625rem;
+  letter-spacing: var(--body-main-spacing);
 }
 
 .about__copy--mobile {
@@ -72,7 +72,8 @@
   .about__row {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    width: 33.625rem;
+    /* Компенсируем изменение трекинга в самой длинной строке. */
+    width: calc(33.625rem + 78 * (0.0625rem + var(--body-main-spacing)));
     text-align: left;
     translate: calc(-22.5 * var(--desktop)) -0.125rem;
   }
@@ -95,7 +96,6 @@
     display: grid;
     font-size: calc(12 * var(--mobile) + 16 * var(--tablet));
     line-height: calc(var(--copy-height) / 5);
-    letter-spacing: calc(-0.6 * var(--mobile) - var(--tablet));
     white-space: pre;
   }
 }

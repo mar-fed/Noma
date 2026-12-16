@@ -5,6 +5,7 @@ import Intro from './components/Intro'
 import Marmorino from './components/Marmorino'
 import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
+import { bindSmoothScroll } from './lib/smoothScroll'
 import {
   rememberIntro,
   shouldShowIntro,
@@ -19,6 +20,11 @@ function App({ replay = false }: { replay?: boolean }) {
     shouldShowIntro(replay) ? 'loading' : 'ready',
   )
   const [progress, setProgress] = useState(0)
+  const canScroll = !replay && (phase === 'entering' || phase === 'ready')
+
+  useEffect(() => {
+    if (canScroll) return bindSmoothScroll()
+  }, [canScroll])
 
   useEffect(() => {
     if (phase !== 'loading' || !video.current) return
