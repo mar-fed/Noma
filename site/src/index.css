@@ -54,6 +54,7 @@ body {
   }
 }
 
+.hero,
 .intro,
 .about,
 .marmorino {
@@ -63,4 +64,18 @@ body {
   --desktop: clamp(0px, (100vw - 48rem) / 1152, var(--unit));
   --tablet: calc(var(--from-mobile) - var(--desktop));
   --mobile: calc(var(--unit) - var(--from-mobile));
+}
+
+/* В широком окне масштабируем весь макет 1920 пропорционально ширине.
+   Условия дополняют планшетную раскладку Marmorino. */
+@media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem)) {
+  .hero,
+  .intro,
+  .about,
+  .marmorino {
+    --unit: calc(100vw / 1920);
+    --desktop: var(--unit);
+    --tablet: 0px;
+    --mobile: 0px;
+  }
 }

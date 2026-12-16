@@ -72,22 +72,20 @@
 
 @media (min-width: 48rem) {
   .hero {
-    /* Интерполяция от планшета 768 до десктопа 1920. */
-    --step: calc((100vw - 48rem) / 1152);
-    --title-size: calc(4.4375rem + 19 * var(--step));
-    --title-spacing: calc(-0.25rem - var(--step));
-    --title-width: calc(26.375rem + 229 * var(--step));
-    --title-height: calc(8.1875rem + 35 * var(--step));
-    --row-offset: calc(4.1875rem + 16 * var(--step));
-    --body-size: calc(1.375rem + 2 * var(--step));
-    --gutter: calc(1.25rem + 20 * var(--step));
+    --title-size: calc(71 * var(--tablet) + 90 * var(--desktop));
+    --title-spacing: calc(-4 * var(--tablet) - 5 * var(--desktop));
+    --title-width: calc(422 * var(--tablet) + 651 * var(--desktop));
+    --title-height: calc(131 * var(--tablet) + 166 * var(--desktop));
+    --row-offset: calc(67 * var(--tablet) + 83 * var(--desktop));
+    --body-size: max(1rem, 22 * var(--tablet) + 24 * var(--desktop));
+    --gutter: calc(20 * var(--tablet) + 40 * var(--desktop));
     --bottom: 5.25rem;
   }
 }
 
 @media (min-width: 64rem) {
   .hero {
-    --bottom: calc(3rem + 19 * var(--step));
+    --bottom: calc(48 * var(--tablet) + 67 * var(--desktop));
 
     flex-direction: row;
     justify-content: space-between;

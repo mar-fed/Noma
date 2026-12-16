@@ -5,16 +5,14 @@
   --title-top: calc(
     80 * var(--mobile) + 100 * var(--tablet) + 200 * var(--desktop)
   );
-  --bird-top: calc(
-    113 * var(--mobile) + 178 * var(--tablet) + 140 * var(--desktop)
-  );
-  --bird-height: calc(
-    491 * var(--mobile) + 811 * var(--tablet) + 1084 * var(--desktop)
-  );
   position: relative;
   overflow: clip;
   --heading-y: min(var(--title-top), 18.52dvh);
-  --bird-y: max(min(var(--bird-top), 16dvh), 107dvh - var(--bird-height));
+  /* Десктопный фрейм Figma 1920 × 1080. Птица 1200 × 1084 у правого края. */
+  --bird-width: 62.5vw;
+  --bird-height: calc(var(--bird-width) * 1084 / 1200);
+  --bird-x: calc(100% - var(--bird-width));
+  --bird-y: max(100dvh * 140 / 1080, 107dvh - var(--bird-height));
   height: 100dvh;
 }
 
@@ -24,7 +22,27 @@
   (aspect-ratio <= 6/5),
   (pointer: coarse) and (width <= 85.375rem) {
   .marmorino {
-    --bird-growth: calc(116 * var(--mobile) + 84 * var(--tablet));
+    --bird-top: calc(
+      113 * var(--mobile) + 178 * var(--tablet) + 140 * var(--desktop)
+    );
+    --bird-height: calc(
+      491 * var(--mobile) + 811 * var(--tablet) + 1084 * var(--desktop)
+    );
+    --bird-x: calc(
+      63 * var(--mobile) + 108 * var(--tablet) + 720 * var(--desktop)
+    );
+    --bird-width: calc(
+      544 * var(--mobile) + 898 * var(--tablet) + 1200 * var(--desktop)
+    );
+    --base-growth: calc(116 * var(--mobile) + 84 * var(--tablet));
+    --bird-growth: var(--base-growth);
+
+    @media (width < 48rem) {
+      /* Уменьшаем фактическую высоту птицы и блока с учётом обрезки. */
+      --bird-growth: calc(
+        0.9 * (var(--bird-height) + var(--base-growth)) - var(--bird-height)
+      );
+    }
     /* От 768 px продолжаем планшетный макет без десктопного наложения.
        Отступ от третьей строки до головы такой же, как при ширине 768 px. */
     --bird-drop: calc(193.78 * var(--desktop));
@@ -100,10 +118,8 @@
 .marmorino__bird {
   position: absolute;
   top: var(--bird-y);
-  left: calc(63 * var(--mobile) + 108 * var(--tablet) + 720 * var(--desktop));
-  width: calc(
-    544 * var(--mobile) + 898 * var(--tablet) + 1200 * var(--desktop)
-  );
+  left: var(--bird-x);
+  width: var(--bird-width);
   height: var(--bird-height);
   max-width: none;
   pointer-events: none;
