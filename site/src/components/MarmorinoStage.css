@@ -49,24 +49,58 @@
 }
 @media (aspect-ratio <= 3/5) {
   /* Мобильный кадр заполняет поля сверху и снизу. Совмещаем с ним
-     скульптуру из оригинала 3426 × 1927 по высоте и положению. */
+     скульптуру из оригинала 3426 × 2124 по высоте и положению. */
   .application picture {
     background: center / cover url('../assets/application-mobile.png');
   }
   .application picture img {
     position: absolute;
-    top: 21.48%;
+    bottom: 19.91%;
     left: 0;
-    height: 58.61%;
+    height: 64.602%;
     mask-image: linear-gradient(transparent, black 8%, black 95%, transparent);
   }
 }
-@media (aspect-ratio > 16/9) {
+@media (aspect-ratio > 6/5) {
   .application picture {
-    background: center / cover url('../assets/application.jpg');
+    /* Силуэт начинается на 16,8% высоты снимка. На низких экранах
+       оставляем над ним место под меню и 12px свободного поля. */
+    --photo-height: min(
+      100dvh,
+      (100dvh - var(--edge) - 3.875rem - 12px) / 0.832
+    );
+    --photo-top: calc(100dvh - var(--photo-height));
+    mask-image: linear-gradient(
+      transparent var(--photo-top),
+      black min(2 * var(--photo-top), var(--photo-top) + 12dvh)
+    );
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+  }
+
+  /* Продолжаем тёмный фон по краям, не растягивая саму скульптуру. */
+  .application picture::before,
+  .application picture::after {
+    content: '';
+    position: absolute;
+    inset: auto auto 0 0;
+    width: 50%;
+    height: var(--photo-height);
+    background: left bottom / 400% 100% no-repeat
+      url('../assets/application.jpg');
+  }
+  .application picture::after {
+    inset: auto 0 0 auto;
+    background-position: right bottom;
   }
   .application picture img {
-    object-fit: contain;
+    position: relative;
+    z-index: 1;
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: var(--photo-height);
     mask-image: linear-gradient(
       90deg,
       transparent,
@@ -74,8 +108,6 @@
       black 82%,
       transparent
     );
-    width: 178dvh;
-    margin-inline: auto;
   }
 }
 .application__line {
