@@ -1,0 +1,135 @@
+.marmorino {
+  --block-height: calc(
+    559 * var(--mobile) + 912 * var(--tablet) + 1080 * var(--desktop)
+  );
+  --title-top: calc(
+    80 * var(--mobile) + 100 * var(--tablet) + 200 * var(--desktop)
+  );
+  --bird-top: calc(
+    113 * var(--mobile) + 178 * var(--tablet) + 140 * var(--desktop)
+  );
+  --bird-height: calc(
+    491 * var(--mobile) + 811 * var(--tablet) + 1084 * var(--desktop)
+  );
+  position: relative;
+  overflow: clip;
+  --heading-y: min(var(--title-top), 18.52dvh);
+  --bird-y: max(min(var(--bird-top), 16dvh), 107dvh - var(--bird-height));
+  height: 100dvh;
+}
+
+/* Размер птицы зависит только от ширины. Вся композиция прижата к низу.
+   На 14% высоты PNG начинается голова птицы — сохраняем её отступ от текста. */
+@media (width < 64rem),
+  (aspect-ratio <= 6/5),
+  (pointer: coarse) and (width <= 85.375rem) {
+  .marmorino {
+    --bird-growth: calc(116 * var(--mobile) + 84 * var(--tablet));
+    /* От 768 px продолжаем планшетный макет без десктопного наложения.
+       Отступ от третьей строки до головы такой же, как при ширине 768 px. */
+    --bird-drop: calc(193.78 * var(--desktop));
+    --composition-height: calc(
+      var(--block-height) + 0.86 * var(--bird-growth) + var(--bird-drop)
+    );
+    --heading-y: calc(var(--title-top) + 40px);
+    --bird-y: calc(var(--bird-top) + var(--bird-drop) + 40px);
+    height: calc(var(--composition-height) + 40px);
+  }
+
+  /* На альбомном планшете не оставляем заголовок под меню в конце
+     страницы. На низких телефонах сохраняем место для самой птицы. */
+  @media (orientation: landscape) and (height >= 37.5rem) {
+    .marmorino:last-child {
+      max-height: max(100dvh, calc(0.75 * var(--composition-height)));
+    }
+  }
+
+  .marmorino__title,
+  .marmorino__bird {
+    translate: 0 var(--approach, 0px);
+  }
+
+  .marmorino__bird {
+    transform-origin: 26% 14%;
+    scale: tan(
+      atan2(var(--bird-height) + var(--bird-growth), var(--bird-height))
+    );
+  }
+}
+
+.marmorino__title {
+  position: absolute;
+  top: var(--heading-y);
+  left: calc(16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop));
+  display: grid;
+  gap: calc(12 * var(--desktop));
+  grid-template-rows:
+    calc(33 * var(--mobile) + 52 * var(--tablet) + 90 * var(--desktop))
+    calc(36 * var(--mobile) + 60 * var(--tablet) + 75 * var(--desktop))
+    calc(36 * var(--mobile) + 60 * var(--tablet) + 77 * var(--desktop));
+  font-weight: 400;
+  color: #b7b7b7;
+  font-size: calc(
+    32 * var(--mobile) + 55 * var(--tablet) + 94 * var(--desktop)
+  );
+  line-height: calc(
+    33.28 * var(--mobile) + 52 * var(--tablet) + 95 * var(--desktop)
+  );
+  letter-spacing: calc(-2 * var(--unit) - 2 * var(--desktop));
+  white-space: nowrap;
+}
+
+.marmorino__name {
+  color: var(--color-ink);
+}
+
+.marmorino__row > span {
+  display: block;
+  position: relative;
+  top: calc(-2 * var(--desktop));
+}
+
+.marmorino__row:nth-child(2) > span {
+  top: calc(-12 * var(--desktop));
+}
+
+.marmorino__row:nth-child(3) > span {
+  top: calc(-4 * var(--mobile) - 6 * var(--tablet) - 10 * var(--desktop));
+}
+
+.marmorino__bird {
+  position: absolute;
+  top: var(--bird-y);
+  left: calc(63 * var(--mobile) + 108 * var(--tablet) + 720 * var(--desktop));
+  width: calc(
+    544 * var(--mobile) + 898 * var(--tablet) + 1200 * var(--desktop)
+  );
+  height: var(--bird-height);
+  max-width: none;
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .marmorino__row {
+    clip-path: inset(-0.08em -0.12em -0.22em);
+  }
+
+  .marmorino__row:not([data-revealed]) > span {
+    translate: 0 135%;
+  }
+
+  .marmorino__row[data-revealed] > span {
+    animation: marmorino-rise var(--entrance);
+    animation-delay: var(--delay);
+  }
+}
+
+@keyframes marmorino-rise {
+  from {
+    translate: 0 135%;
+  }
+  to {
+    translate: 0 0;
+  }
+}

@@ -53,3 +53,14 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+.intro,
+.about,
+.marmorino {
+  /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
+  --unit: min(0.0625rem, 100vw / 390);
+  --from-mobile: clamp(0px, (100vw - 24.375rem) / 378, var(--unit));
+  --desktop: clamp(0px, (100vw - 48rem) / 1152, var(--unit));
+  --tablet: calc(var(--from-mobile) - var(--desktop));
+  --mobile: calc(var(--unit) - var(--from-mobile));
+}

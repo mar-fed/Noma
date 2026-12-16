@@ -1,0 +1,64 @@
+import { useLayoutEffect, useRef } from 'react'
+import { bindAboutMotion } from './aboutMotion'
+import vase from '../assets/about-vase.png'
+import './About.css'
+
+const rows = [
+  [
+    'For centuries, people have sought to',
+    'recreate the strength and beauty of natural',
+  ],
+  [
+    'stone, transforming liquid mixtures',
+    'into surfaces, objects, and architectural',
+  ],
+  [
+    'forms. The Path to Stone traces this',
+    'evolution from traditional scagliola and',
+  ],
+  ['to create, reinterpret,', 'and transform materials.'],
+]
+
+const mobileRows = [
+  'For centuries, people have sought to recreate the strength and',
+  'beauty of natural stone, transforming liquid mixtures  into surfaces,',
+  'objects, and architectural forms. The Path to Stone traces this',
+  'evolution from traditional scagliola and to create, reinterpret, and',
+  'transform materials.',
+]
+
+function Mask({ children }: { children: string }) {
+  return (
+    <span className="about__mask">
+      <span>{children}</span>
+    </span>
+  )
+}
+
+export default function About() {
+  const section = useRef<HTMLElement>(null)
+  useLayoutEffect(() => bindAboutMotion(section.current!), [])
+
+  return (
+    <section ref={section} id="about" aria-labelledby="about-title">
+      <div className="about">
+        <img className="about__vase" src={vase} alt="" loading="lazy" />
+        <h2 id="about-title" className="about__title">
+          <Mask>the path</Mask> <Mask>to stone</Mask>
+        </h2>
+        <p className="about__copy about__copy--split">
+          {rows.map(([left, right]) => (
+            <span className="about__row" key={left}>
+              <Mask>{left}</Mask> <Mask>{right}</Mask>
+            </span>
+          ))}
+        </p>
+        <p className="about__copy about__copy--mobile">
+          {mobileRows.map((line) => (
+            <Mask key={line}>{line}</Mask>
+          ))}
+        </p>
+      </div>
+    </section>
+  )
+}

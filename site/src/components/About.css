@@ -1,0 +1,187 @@
+.about {
+  --copy-height: 4.5rem;
+  --image-gap: calc(4 * var(--unit) + 12 * var(--desktop));
+  --title-height: calc(
+    24 * var(--mobile) + 38 * var(--tablet) + 74 * var(--desktop)
+  );
+  --copy-gap: calc(
+    15 * var(--mobile) + 25 * var(--tablet) + 28 * var(--desktop)
+  );
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  /* На 1920 × 1080 центр группы на 72 px ниже центра окна. */
+  padding-block: calc(6dvh + min(144 * var(--desktop), 14dvh)) 6dvh;
+}
+
+.about__vase {
+  width: auto;
+  height: calc(
+    260 * var(--mobile) + 363 * var(--tablet) + 566 * var(--desktop)
+  );
+  /* На низких экранах оставляем место для текста и полей. */
+  max-height: max(
+    25dvh,
+    88dvh - min(144 * var(--desktop), 14dvh) - var(--image-gap) -
+      var(--title-height) - var(--copy-gap) - var(--copy-height)
+  );
+  aspect-ratio: 1899 / 3402;
+  object-fit: contain;
+}
+
+.about__title {
+  display: flex;
+  gap: calc(6 * var(--unit));
+  margin-top: var(--image-gap);
+  height: var(--title-height);
+  font-weight: 400;
+  font-size: calc(
+    22 * var(--mobile) + 36 * var(--tablet) + 68 * var(--desktop)
+  );
+  line-height: 0.97;
+  letter-spacing: calc(
+    -1 * var(--mobile) - 2 * var(--tablet) - 4 * var(--desktop)
+  );
+  translate: calc(2 * var(--desktop)) 0;
+}
+
+.about__copy {
+  margin-top: var(--copy-gap);
+  text-align: center;
+  font-size: 1rem;
+  line-height: 1.125rem;
+  letter-spacing: -0.0625rem;
+}
+
+.about__copy--mobile {
+  display: none;
+}
+
+.about__row {
+  display: flex;
+  justify-content: center;
+  gap: 0.125rem;
+  translate: 0 -0.125rem;
+}
+
+@media (width >= 64rem) {
+  .about__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: 33.625rem;
+    text-align: left;
+    translate: calc(-22.5 * var(--desktop)) -0.125rem;
+  }
+
+  .about__row > :first-child {
+    text-align: right;
+  }
+}
+
+@media (width < 48rem) {
+  .about {
+    --copy-height: calc(65 * var(--mobile) + 90 * var(--tablet));
+  }
+
+  .about__copy--split {
+    display: none;
+  }
+
+  .about__copy--mobile {
+    display: grid;
+    font-size: calc(12 * var(--mobile) + 16 * var(--tablet));
+    line-height: calc(var(--copy-height) / 5);
+    letter-spacing: calc(-0.6 * var(--mobile) - var(--tablet));
+    white-space: pre;
+  }
+}
+
+/* Высота после закреплённой сцены задаёт длину прокрутки. */
+#about::after {
+  content: '';
+  display: block;
+  height: var(--travel, 0px);
+}
+
+.about {
+  position: sticky;
+  top: 0;
+  isolation: isolate;
+  overflow: clip;
+}
+
+.about__vase {
+  z-index: 1;
+}
+
+.about__title,
+.about__copy {
+  transform: translateY(var(--lift, 0px));
+}
+
+.about__mask {
+  display: block;
+  white-space: pre;
+}
+
+.about__mask > span {
+  display: block;
+}
+
+.about__title > :first-child,
+.about__row > :first-child {
+  transform-origin: right center;
+}
+
+.about__title > :last-child,
+.about__row > :last-child {
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .about__mask {
+    clip-path: inset(-0.15em);
+  }
+
+  #about:not([data-revealed]) .about__mask > span {
+    translate: 0 125%;
+  }
+
+  #about[data-revealed] .about__mask > span {
+    animation: about-rise var(--entrance);
+    animation-delay: var(--row-delay, 0ms);
+  }
+
+  .about__copy > :nth-child(1) {
+    --row-delay: 100ms;
+  }
+
+  .about__copy > :nth-child(2) {
+    --row-delay: 200ms;
+  }
+
+  .about__copy > :nth-child(3) {
+    --row-delay: 300ms;
+  }
+
+  .about__copy > :nth-child(4) {
+    --row-delay: 400ms;
+  }
+
+  .about__copy > :nth-child(5) {
+    --row-delay: 500ms;
+  }
+}
+
+@keyframes about-rise {
+  from {
+    translate: 0 125%;
+  }
+  to {
+    translate: 0 0;
+  }
+}

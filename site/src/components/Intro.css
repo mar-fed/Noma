@@ -1,10 +1,4 @@
 .intro {
-  /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
-  --unit: min(0.0625rem, 100vw / 390);
-  --from-mobile: clamp(0px, (100vw - 24.375rem) / 378, var(--unit));
-  --desktop: clamp(0px, (100vw - 48rem) / 1152, var(--unit));
-  --tablet: calc(var(--from-mobile) - var(--desktop));
-  --mobile: calc(var(--unit) - var(--from-mobile));
   --motion-unit: calc(
     (74 * var(--mobile) + 131 * var(--tablet) + 218 * var(--desktop)) / 218
   );
@@ -60,16 +54,27 @@
   display: grid;
   align-items: center;
   height: 1lh;
-  overflow: clip;
 }
 
 @media (prefers-reduced-motion: no-preference) {
+  .intro__line {
+    clip-path: inset(-0.08em -0.12em);
+  }
+
   .intro__title:not([data-revealed]) .intro__line > span {
-    transform: translateY(1lh);
+    transform: translateY(calc(1lh + 0.08em));
   }
 
   .intro__title[data-revealed] .intro__line > span {
     animation: intro-rise var(--entrance);
+  }
+
+  .intro__title[data-revealed] .intro__line:nth-child(2) > span {
+    animation-delay: 100ms;
+  }
+
+  .intro__title[data-revealed] .intro__line:nth-child(3) > span {
+    animation-delay: 200ms;
   }
 
   .intro__stone {
@@ -81,7 +86,7 @@
 
 @keyframes intro-rise {
   from {
-    transform: translateY(1lh);
+    transform: translateY(calc(1lh + 0.08em));
   }
   to {
     transform: translateY(0);

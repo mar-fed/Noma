@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
+import About from './components/About'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
+import Marmorino from './components/Marmorino'
 import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
 import {
@@ -42,6 +44,8 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <PageBackground />}
       <Hero showMenu videoRef={video} onEntered={() => setPhase('ready')} />
       {!replay && <Intro />}
+      {!replay && <About />}
+      {!replay && <Marmorino approach />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

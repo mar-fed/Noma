@@ -30,7 +30,7 @@ export default function Intro({ effect = 'depth' }: { effect?: PointerEffect }) 
       const offset = reduced.matches
         ? 0
         : Math.max(-1, Math.min(1, top / height))
-      const revealInset = desktop.matches ? 150 : 0
+      const revealInset = desktop.matches ? 225 : 0
       if (
         !heading.hasAttribute('data-revealed') &&
         (reduced.matches ||
