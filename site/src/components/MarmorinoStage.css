@@ -1,13 +1,15 @@
 .marmorino-stage::after {
   content: '';
   display: block;
-  height: 105svh;
+  /* Раскрытие маски и два шага галереи по 105svh. */
+  height: 315svh;
 }
 .marmorino-pin {
   position: sticky;
   top: 0;
 }
-.application {
+.marmorino-gallery {
+  overflow: hidden;
   --opening: 0;
   /* Нижняя точка эллипса неподвижна (1862 / 1080 в раскадровке).
      При 1920 × 1080 радиусы по вертикали в ключевых кадрах 509,5 и 861 px. */
@@ -26,6 +28,12 @@
   position: absolute;
   inset: auto 0 0;
   height: 100dvh;
+  background: #151515;
+}
+.application {
+  overflow: hidden;
+  position: absolute;
+  inset: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -50,10 +58,10 @@
 @media (aspect-ratio <= 3/5) {
   /* Мобильный кадр заполняет поля сверху и снизу. Совмещаем с ним
      скульптуру из оригинала 3426 × 2124 по высоте и положению. */
-  .application picture {
+  .application--application picture {
     background: center / cover url('../assets/application-mobile.png');
   }
-  .application picture img {
+  .application--application picture img {
     position: absolute;
     bottom: 19.91%;
     left: 0;
@@ -62,7 +70,7 @@
   }
 }
 @media (aspect-ratio > 6/5) {
-  .application picture {
+  .application--application picture {
     /* Силуэт начинается на 16,8% высоты снимка. На низких экранах
        оставляем над ним место под меню и 12px свободного поля. */
     --photo-height: min(
@@ -80,8 +88,8 @@
   }
 
   /* Продолжаем тёмный фон по краям, не растягивая саму скульптуру. */
-  .application picture::before,
-  .application picture::after {
+  .application--application picture::before,
+  .application--application picture::after {
     content: '';
     position: absolute;
     inset: auto auto 0 0;
@@ -90,11 +98,11 @@
     background: left bottom / 400% 100% no-repeat
       url('../assets/application.jpg');
   }
-  .application picture::after {
+  .application--application picture::after {
     inset: auto 0 0 auto;
     background-position: right bottom;
   }
-  .application picture img {
+  .application--application picture img {
     position: relative;
     z-index: 1;
     flex: none;
@@ -189,6 +197,18 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .application:not([data-active]) {
+    visibility: hidden;
+  }
+  .application[data-entering] {
+    z-index: 2;
+  }
+  .application[data-instant] * {
+    animation: none !important;
+  }
+  .application[data-leaving] * {
+    animation-play-state: paused !important;
+  }
   .application:not([data-shown]) .application__detail,
   .application:not([data-shown]) h3 {
     visibility: hidden;
@@ -225,17 +245,38 @@
 }
 @keyframes fish-unmask {
   from {
-    mask: url(#fish-reveal);
+    mask: var(--reveal);
   }
   to {
     mask: none;
   }
 }
+.application--polishing .application__photo image {
+  mix-blend-mode: luminosity;
+}
+@media (width < 23rem) {
+  .application__detail p {
+    min-width: 0;
+  }
+  .application__detail .application__line > span {
+    white-space: normal;
+  }
+  .application__detail {
+    max-width: 100%;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
+  .application {
+    min-height: 100dvh;
+  }
+  .marmorino-gallery {
+    height: auto;
+  }
   .marmorino-stage::after {
     display: none;
   }
   .marmorino-pin,
+  .marmorino-gallery,
   .application {
     position: relative;
     top: auto !important;

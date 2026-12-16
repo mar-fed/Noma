@@ -3,13 +3,52 @@ import Marmorino from './Marmorino'
 import desktop from '../assets/application.jpg'
 import tablet from '../assets/application-tablet.png'
 import fish from '../assets/application-fish.png'
+import shaping from '../assets/shaping.jpg'
+import shapingTablet from '../assets/shaping-tablet.png'
+import cranes from '../assets/shaping-cranes.png'
+import polishing from '../assets/polishing.jpg'
+import polishingTablet from '../assets/polishing-tablet.jpg'
+import flower from '../assets/polishing-flower.png'
+import { bindGallery } from './marmorinoGallery'
 import './MarmorinoStage.css'
 
-const copy = [
-  'A thin layer of lime plaster is applied by',
-  'hand to the prepared surface. Inspired by',
-  'the fluid movements of fish, the sculpture',
-  'features graceful lines and organic forms.',
+const slides = [
+  {
+    title: 'Application',
+    desktop,
+    tablet,
+    thumbnail: fish,
+    copy: [
+      'A thin layer of lime plaster is applied by',
+      'hand to the prepared surface. Inspired by',
+      'the fluid movements of fish, the sculpture',
+      'features graceful lines and organic forms.',
+    ],
+  },
+  {
+    title: 'Shaping',
+    desktop: shaping,
+    tablet: shapingTablet,
+    thumbnail: cranes,
+    copy: [
+      'Inspired by the dances of cranes, this',
+      'sculpture of a pair combines fluid forms with',
+      'a surface reminiscent of marble—an effect',
+      'achieved through the use of a special trowel.',
+    ],
+  },
+  {
+    title: 'Polishing',
+    desktop: polishing,
+    tablet: polishingTablet,
+    thumbnail: flower,
+    copy: [
+      'Inspired by flowers, the sculpture is',
+      'polished to achieve a smooth, soft',
+      'sheen. Protective wax enhances its',
+      'colors and preserves the finish.',
+    ],
+  },
 ]
 
 // Координаты в макете миниатюры 172 × 250.
@@ -22,7 +61,7 @@ const drops = [
   [92, 22, 58],
 ]
 
-function Thumbnail() {
+function Thumbnail({ src, id }: { src: string; id: string }) {
   return (
     <svg
       className="application__thumb"
@@ -31,7 +70,7 @@ function Thumbnail() {
     >
       <defs>
         <filter
-          id="fish-blend"
+          id={id + '-blend'}
           x="-50%"
           y="-50%"
           width="200%"
@@ -45,14 +84,14 @@ function Thumbnail() {
           />
         </filter>
         <mask
-          id="fish-reveal"
+          id={id + '-reveal'}
           maskUnits="userSpaceOnUse"
           x="0"
           y="0"
           width="172"
           height="250"
         >
-          <g filter="url(#fish-blend)" fill="white">
+          <g filter={`url(#${id}-blend)`} fill="white">
             {drops.map(([x, y, r], i) => (
               <circle
                 key={x}
@@ -65,9 +104,17 @@ function Thumbnail() {
           </g>
         </mask>
       </defs>
-      <g className="application__photo">
+      <g
+        className="application__photo"
+        style={{ '--reveal': `url(#${id}-reveal)` } as React.CSSProperties}
+      >
         <rect width="172" height="250" fill="#a8a6a4" />
-        <image href={fish} width="172" height="250" />
+        <image
+          href={src}
+          preserveAspectRatio={src === fish ? 'xMidYMid meet' : 'none'}
+          width="172"
+          height="250"
+        />
       </g>
     </svg>
   )
@@ -76,84 +123,51 @@ function Thumbnail() {
 export default function MarmorinoStage() {
   const stage = useRef<HTMLDivElement>(null)
   const pin = useRef<HTMLDivElement>(null)
-  const slide = useRef<HTMLElement>(null)
-  useLayoutEffect(() => {
-    const root = stage.current!
-    const scene = pin.current!
-    const panel = slide.current!
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    let offset = 0
-    let travel = 0
-    let last = -1
-    function draw() {
-      frame = 0
-      if (reduced.matches) return
-      const distance = offset - root.getBoundingClientRect().top
-      const progress =
-        distance >= travel - 2 ? 1 : Math.max(0, distance / travel)
-      if (progress === last) return
-      last = progress
-      panel.style.setProperty('--opening', String(progress))
-      // При обратном скролле закрываем только общую маску.
-      if (progress === 1) panel.setAttribute('data-shown', '')
-    }
-    function schedule() {
-      if (!frame) frame = requestAnimationFrame(draw)
-    }
-    function measure() {
-      last = -1
-      if (reduced.matches) {
-        panel.setAttribute('data-shown', '')
-        return
-      }
-      offset = panel.offsetHeight - scene.offsetHeight
-      scene.style.top = offset + 'px'
-      travel = Math.max(1, root.offsetHeight - scene.offsetHeight)
-      schedule()
-    }
-    const observer = new ResizeObserver(measure)
-    for (const element of [root, scene, panel]) observer.observe(element)
-    window.addEventListener('scroll', schedule, { passive: true })
-    reduced.addEventListener('change', measure)
-    measure()
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('scroll', schedule)
-      reduced.removeEventListener('change', measure)
-      cancelAnimationFrame(frame)
-    }
-  }, [])
+  useLayoutEffect(() => bindGallery(stage.current!, pin.current!), [])
   return (
-    <div className="marmorino-stage" ref={stage}>
+    <div id="marmorino" className="marmorino-stage" ref={stage}>
       <div className="marmorino-pin" ref={pin}>
         <Marmorino approach />
-        <section
-          ref={slide}
-          className="application"
-          aria-labelledby="application-title"
-        >
-          <picture>
-            <source media="(3/5 < aspect-ratio <= 6/5)" srcSet={tablet} />
-            <img src={desktop} alt="" loading="lazy" />
-          </picture>
-          <h3 id="application-title" className="application__line">
-            <span>Application</span>
-          </h3>
-          <div className="application__detail">
-            <Thumbnail />
-            <p className="body-main">
-              {copy.map((line, i) => (
-                <span className="application__line" key={line}>
-                  <span style={{ animationDelay: (i + 1) * 100 + 'ms' }}>
-                    {line}
-                    {i < copy.length - 1 ? ' ' : ''}
-                  </span>
-                </span>
-              ))}
-            </p>
-          </div>
-        </section>
+        <div className="marmorino-gallery">
+          {slides.map(({ title, desktop, tablet, thumbnail, copy }, i) => {
+            const id = title.toLowerCase()
+            return (
+              <section
+                key={id}
+                className={`application application--${id}`}
+                aria-labelledby={id + '-title'}
+              >
+                <picture>
+                  <source
+                    media={
+                      i === 0
+                        ? '(3/5 < aspect-ratio <= 6/5)'
+                        : '(aspect-ratio <= 6/5)'
+                    }
+                    srcSet={tablet}
+                  />
+                  <img src={desktop} alt="" loading="lazy" />
+                </picture>
+                <h3 id={id + '-title'} className="application__line">
+                  <span>{title}</span>
+                </h3>
+                <div className="application__detail">
+                  <Thumbnail src={thumbnail} id={id} />
+                  <p className="body-main">
+                    {copy.map((line, i) => (
+                      <span className="application__line" key={line}>
+                        <span style={{ animationDelay: i * 100 + 'ms' }}>
+                          {line}
+                          {i < copy.length - 1 ? ' ' : ''}
+                        </span>
+                      </span>
+                    ))}
+                  </p>
+                </div>
+              </section>
+            )
+          })}
+        </div>
       </div>
     </div>
   )

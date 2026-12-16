@@ -20,6 +20,7 @@ export function bindSmoothScroll(settings = scrollDefaults) {
 
     lenis = new Lenis({
       autoRaf: true,
+      virtualScroll: ({ event }) => !event.defaultPrevented,
       ...settings,
       syncTouch: false,
       // В открытом меню оставляем собственную прокрутку панели.

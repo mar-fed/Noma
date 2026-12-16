@@ -58,7 +58,7 @@ export default function Marmorino({
     <section
       ref={section}
       className="marmorino"
-      id="marmorino"
+      id={approach ? undefined : 'marmorino'}
       aria-labelledby="marmorino-title"
     >
       <h2 ref={title} id="marmorino-title" className="marmorino__title">
