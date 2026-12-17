@@ -70,12 +70,24 @@
   }
 }
 @media (aspect-ratio > 6/5) {
-  .application--application picture {
-    /* Силуэт начинается на 16,8% высоты снимка. На низких экранах
-       оставляем над ним место под меню и 12px свободного поля. */
+  .application--application {
+    --photo: url('../assets/application.jpg');
+    --silhouette: 0.832;
+  }
+  .application--shaping {
+    --photo: url('../assets/shaping.jpg');
+    --silhouette: 0.865;
+  }
+  .application--polishing {
+    --photo: url('../assets/polishing.jpg');
+    --silhouette: 0.845;
+  }
+  .application picture {
+    /* Доля высоты фото от верха скульптуры до нижнего края снимка.
+       На низких экранах оставляем под меню минимум 12px. */
     --photo-height: min(
       100dvh,
-      (100dvh - var(--edge) - 3.875rem - 12px) / 0.832
+      (100dvh - var(--edge) - 3.875rem - 12px) / var(--silhouette)
     );
     --photo-top: calc(100dvh - var(--photo-height));
     mask-image: linear-gradient(
@@ -88,21 +100,20 @@
   }
 
   /* Продолжаем тёмный фон по краям, не растягивая саму скульптуру. */
-  .application--application picture::before,
-  .application--application picture::after {
+  .application picture::before,
+  .application picture::after {
     content: '';
     position: absolute;
     inset: auto auto 0 0;
     width: 50%;
     height: var(--photo-height);
-    background: left bottom / 400% 100% no-repeat
-      url('../assets/application.jpg');
+    background: left bottom / 400% 100% no-repeat var(--photo);
   }
-  .application--application picture::after {
+  .application picture::after {
     inset: auto 0 0 auto;
     background-position: right bottom;
   }
-  .application--application picture img {
+  .application picture img {
     position: relative;
     z-index: 1;
     flex: none;
@@ -197,6 +208,12 @@
   }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .marmorino-gallery[data-open] {
+    clip-path: none;
+  }
+  .marmorino-gallery[data-open] .application picture {
+    will-change: transform;
+  }
   .application:not([data-active]) {
     visibility: hidden;
   }

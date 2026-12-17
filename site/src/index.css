@@ -37,6 +37,11 @@ body {
   background: var(--color-cream);
 }
 
+img,
+video {
+  pointer-events: none;
+}
+
 @media (width < 48rem) {
   body {
     --body-main-size: 12px;

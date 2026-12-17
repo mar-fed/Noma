@@ -13,7 +13,6 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   let step = 1
   let frame = 0
   let transition: Animation[] = []
-  let target = 0
   let pendingImage: HTMLImageElement | undefined
   let pinned = false
   let previousDistance = -Infinity
@@ -45,6 +44,14 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       window.scrollTo({ top: y, behavior: 'instant' })
   }
 
+  // WebKit может освободить декодированное фото скрытого слайда.
+  function prepareNeighbors() {
+    for (const index of [current - 1, current + 1]) {
+      const img = slides[index]?.querySelector('img')
+      if (img) void img.decode().catch(() => {})
+    }
+  }
+
   let revealRequest = 0
   function reveal(slide: HTMLElement) {
     const request = ++revealRequest
@@ -61,7 +68,6 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     ++revealRequest
     pendingImage = undefined
     if (!animate) {
-      target = index
       for (const animation of transition) animation.cancel()
       transition = []
     }
@@ -81,20 +87,24 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
         slide.removeAttribute('data-shown')
     }
     incoming.toggleAttribute('data-instant', backwards || !animate)
-    incoming.toggleAttribute('data-shown', !animate || backwards)
+    incoming.setAttribute('data-shown', '')
     if (!animate) return
     outgoing.setAttribute('data-leaving', '')
     incoming.setAttribute('data-entering', '')
-    if (!backwards) reveal(incoming)
     const timing = { duration, easing: 'cubic-bezier(.16,1,.3,1)' }
     const fade = outgoing.animate([{ opacity: 1 }, { opacity: 0 }], {
       duration,
       easing: 'ease-out',
       fill: 'forwards',
     })
+    // При возврате WebKit перерисовывает большое фото и слайд в конце
+    // анимации. Завершаем внутренний зум чуть раньше движения слайда.
     const zoom = incoming
       .querySelector('picture')!
-      .animate([{ transform: 'scale(2)' }, { transform: 'scale(1)' }], timing)
+      .animate(
+        [{ transform: 'scale(2)' }, { transform: 'scale(1)' }],
+        backwards ? { ...timing, duration: duration - 100 } : timing,
+      )
     const movement = incoming.animate(
       [
         { transform: 'translateY(' + (backwards ? -100 : 100) + '%) scale(0)' },
@@ -111,7 +121,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       outgoing.removeAttribute('data-shown')
       incoming.removeAttribute('data-entering')
       outgoing.removeAttribute('data-leaving')
-      if (current !== target) moveToTarget()
+      prepareNeighbors()
     }
   }
 
@@ -131,6 +141,9 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     let d = distance()
     if (d < 0 && previousDistance < 0 && previousDistance !== -Infinity) return
     const open = d >= step - 2
+    // Ушли из галереи, пока загружалось следующее фото.
+    if (!open) pendingImage = undefined
+    gallery.toggleAttribute('data-open', open)
     gallery.style.setProperty(
       '--opening',
       String(open ? 1 : Math.max(0, d / step)),
@@ -171,6 +184,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
 
   function measure() {
     if (reduced.matches) {
+      gallery.removeAttribute('data-open')
       root.style.removeProperty('scroll-margin-top')
       restoreSlide ||= pinned
       pinned = false
@@ -205,63 +219,36 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       return false
     const d = distance()
     if (d < step - 2 || d > step * slides.length + 2) return false
-    return delta > 0 ? target < slides.length - 1 : target > 0
+    // До конца перехода блокируем и выход за границы галереи.
+    return (
+      transition.length > 0 ||
+      !!pendingImage ||
+      (delta > 0 ? current < slides.length - 1 : current > 0)
+    )
   }
 
-  // Не сбрасываем transform посреди кадра. При следующем жесте
-  // доводим текущий переход до конца и идём только к соседнему слайду.
-  function moveToTarget() {
-    if (transition.length) {
-      const elapsed = Number(transition[0].currentTime)
-      // В начале кадр ещё мал. Ускоряем сильнее только пологий
-      // участок кривой, когда он уже закрывает большую часть экрана.
-      const active = transition
-      const rate = Math.max(1, (duration - elapsed) / 105)
-      for (const animation of active)
-        animation.updatePlaybackRate(elapsed < 180 ? 3 : rate)
-      if (elapsed < 180) {
-        const accelerate = () => {
-          if (active !== transition) return
-          if (Number(active[0].currentTime) < 180) {
-            requestAnimationFrame(accelerate)
-            return
-          }
-          for (const animation of active) animation.updatePlaybackRate(rate)
-        }
-        requestAnimationFrame(accelerate)
-      }
-      return
-    }
-    if (pendingImage || current === target) return
-    const index = current + Math.sign(target - current)
-    const image = slides[index].querySelector('img')!
-    // Пока фото грузится, оставляем предыдущий кадр целиком. За это время
-    // пользователь может отменить переход обратным жестом.
-    if (!image.complete || !image.naturalWidth) {
-      pendingImage = image
-      void image.decode().then(
-        () => {
-          if (pendingImage !== image) return
-          pendingImage = undefined
-          moveToTarget()
-        },
-        () => {
-          if (pendingImage !== image) return
-          pendingImage = undefined
-          target = current
-        },
-      )
-      return
-    }
-    show(index, true)
-    align(index)
-  }
-
+  // Как в демо №7: переход идёт целиком, без ускорения и очереди.
   function advance(delta: number) {
-    const index = target + Math.sign(delta)
-    if (!slides[index]) return
-    target = index
-    moveToTarget()
+    if (transition.length) return
+    const index = current + Math.sign(delta)
+    const image = slides[index]?.querySelector('img')
+    if (pendingImage) {
+      // Пока фото грузится, обратным жестом ещё можно отменить переход.
+      if (pendingImage !== image) pendingImage = undefined
+      return
+    }
+    if (!image) return
+    pendingImage = image
+    void image.decode().then(
+      () => {
+        if (pendingImage !== image) return
+        show(index, true)
+        align(index)
+      },
+      () => {
+        if (pendingImage === image) pendingImage = undefined
+      },
+    )
   }
 
   function wheel(event: WheelEvent) {
@@ -282,17 +269,9 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     const delta = event.deltaY * (event.deltaMode === 0 ? 1 : 16)
     const strength = Math.abs(delta)
     const gap = now - lastWheel
-    const pause = gap > (strength < lastDelta || strength < 10 ? 320 : 180)
-    const opposite = delta * accumulated < 0
-    // Небольшой отскок в конце жеста не меняет его направление.
-    if (used && !pause && opposite && strength < 5) {
-      if (pinned) event.preventDefault()
-      return
-    }
-    const renewed =
-      lastDelta < peak * 0.55 &&
-      strength >= Math.max(18, Math.min(45, peak * 0.35), lastDelta * 1.6 + 4)
-    if (pause || opposite || renewed) {
+    // Пауза или новый импульс после затухания отделяет жест от инерции.
+    const renewed = lastDelta < peak * 0.6 && strength > lastDelta * 1.5 + 4
+    if (gap > 200 || renewed) {
       used = false
       accumulated = 0
       peak = 0
@@ -303,11 +282,13 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     accumulated += delta
     if (!captures(event.deltaY)) {
       // Хвост того же жеста не должен закрывать маску сразу после возврата.
-      if (pinned && (used || current !== target)) event.preventDefault()
+      if (pinned && used) event.preventDefault()
       return
     }
     event.preventDefault()
     if (used || Math.abs(accumulated) < 10) return
+    accumulated = 0
+    if (transition.length) return
     used = true
     advance(event.deltaY)
   }
@@ -327,14 +308,17 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     if (approaching && pinned && event.cancelable) event.preventDefault()
     if (!touchInside) return
     const delta = startY - event.touches[0].clientY
+    // Боковой свайп не должен сдвигать страницу между слайдами.
     if (
       !touchUsed &&
-      (Math.abs(delta) < Math.abs(startX - event.touches[0].clientX) ||
-        !captures(delta))
-    )
+      Math.abs(delta) < Math.abs(startX - event.touches[0].clientX)
+    ) {
+      if (event.cancelable) event.preventDefault()
       return
+    }
+    if (!touchUsed && !captures(delta)) return
     if (event.cancelable) event.preventDefault()
-    if (touchUsed || Math.abs(delta) < 24) return
+    if (touchUsed || transition.length || Math.abs(delta) < 10) return
     touchUsed = true
     advance(delta)
   }
@@ -358,12 +342,33 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
             ? -1
             : 1
           : 0
+    // На границе для выхода нужно новое нажатие, а не автоповтор.
+    if (
+      delta &&
+      event.repeat &&
+      pinned &&
+      document.documentElement.style.overflow !== 'hidden'
+    ) {
+      event.preventDefault()
+      return
+    }
     if (!captures(delta)) return
     event.preventDefault()
     if (!event.repeat) advance(delta)
   }
 
   slides[0].setAttribute('data-active', '')
+  // Подготовить выбранные через picture версии до первого жеста.
+  const prepare = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry.isIntersecting) return
+      for (const slide of slides) slide.querySelector('img')!.loading = 'eager'
+      prepareNeighbors()
+      prepare.disconnect()
+    },
+    { rootMargin: '100% 0px' },
+  )
+  prepare.observe(root)
   const observer = new ResizeObserver(measure)
   for (const el of [root, pin, gallery]) observer.observe(el)
   const controller = new AbortController()
@@ -397,6 +402,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     ++revealRequest
     pendingImage = undefined
     controller.abort()
+    prepare.disconnect()
     observer.disconnect()
     cancelAnimationFrame(frame)
     for (const animation of transition) animation.cancel()
