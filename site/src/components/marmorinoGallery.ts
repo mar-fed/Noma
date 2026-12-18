@@ -26,6 +26,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   let touchUsed = false
   let touchInside = false
   let approaching = false
+  let returning: 'touch' | 'wheel' | undefined
   let restoreSlide = false
   let alignFrame = 0
 
@@ -161,6 +162,20 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       return
     }
     let d = distance()
+    // При возврате снизу один импульс может проскочить несколько слайдов.
+    // Гасим его до вычисления индекса, не затрагивая переходы по якорям.
+    const end = step * slides.length
+    if (returning && d <= end + 2) {
+      // Нативная прокрутка может продолжаться после первого выравнивания
+      // до конца свайпа. Следующее касание снимает ограничение.
+      if (returning === 'touch') touchUsed = true
+      else {
+        returning = undefined
+        used = true
+      }
+      if (!pinned || Math.abs(d - end) > 1) align(slides.length - 1)
+      d = end
+    }
     if (d >= 0) loadPhotos()
     if (d < 0 && previousDistance < 0 && previousDistance !== -Infinity) return
     const open = d >= step - 2
@@ -206,6 +221,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   }
 
   function measure() {
+    returning = undefined
     if (reduced.matches) {
       cancelAlignment()
       gallery.removeAttribute('data-open')
@@ -314,6 +330,14 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     lastDelta = strength
     peak = Math.max(peak, strength)
     accumulated += delta
+    if (returning === 'touch' || delta > 0) returning = undefined
+    if (delta < 0 && distance() > step * slides.length + 2) returning = 'wheel'
+    // Между событием scroll и draw может прийти ещё один wheel.
+    else if (returning) {
+      event.preventDefault()
+      schedule()
+      return
+    }
     if (!captures(event.deltaY)) {
       // Хвост того же жеста не должен закрывать маску сразу после возврата.
       if (pinned && used) event.preventDefault()
@@ -329,10 +353,11 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
 
   function touchStart(event: TouchEvent) {
     cancelAlignment()
-    approaching =
-      !reduced.matches &&
-      document.documentElement.style.overflow !== 'hidden' &&
-      distance() < step - 2
+    const enabled =
+      !reduced.matches && document.documentElement.style.overflow !== 'hidden'
+    const d = distance()
+    approaching = enabled && d < step - 2
+    returning = enabled && d > step * slides.length + 2 ? 'touch' : undefined
     touchUsed = false
     touchInside = captures(1) || captures(-1)
     startY = event.touches[0].clientY
@@ -340,7 +365,8 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   }
   function touchMove(event: TouchEvent) {
     if (event.touches.length !== 1) return
-    if (approaching && pinned && event.cancelable) event.preventDefault()
+    if ((approaching || touchUsed) && pinned && event.cancelable)
+      event.preventDefault()
     if (!touchInside) return
     const delta = startY - event.touches[0].clientY
     // Боковой свайп не должен сдвигать страницу между слайдами.
@@ -370,6 +396,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       return
     cancelAlignment()
     approaching = false
+    returning = undefined
     const delta = ['ArrowDown', 'PageDown'].includes(event.key)
       ? 1
       : ['ArrowUp', 'PageUp'].includes(event.key)
@@ -420,6 +447,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     'pointerdown',
     () => {
       approaching = false
+      returning = undefined
     },
     { signal },
   )
