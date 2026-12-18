@@ -189,12 +189,9 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     const before = previousDistance
     previousDistance = d
     pinned = open && Math.abs(d - step * (current + 1)) < 3
-    // При входе останавливаем остаток импульса Lenis на Application.
-    if (
-      open &&
-      (approaching ||
-        (before !== -Infinity && before < step - 2 && d < step * 2))
-    ) {
+    // Останавливаем на Application только жесты и клавиши. Переход из
+    // меню к Scagliola должен свободно пройти через всю галерею.
+    if (open && approaching) {
       used = true
       if (before < step - 2 || d > step + 1) align(0)
       d = step
@@ -309,7 +306,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     )
       return
     cancelAlignment()
-    approaching = false
+    approaching = event.deltaY > 0 && distance() < step - 2
     if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) {
       // Не передаём Lenis вертикальную часть диагонального жеста на слайде.
       if (pinned) event.preventDefault()
@@ -395,7 +392,6 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     )
       return
     cancelAlignment()
-    approaching = false
     returning = undefined
     const delta = ['ArrowDown', 'PageDown'].includes(event.key)
       ? 1
@@ -406,6 +402,10 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
             ? -1
             : 1
           : 0
+    approaching =
+      delta > 0 &&
+      distance() < step - 2 &&
+      document.documentElement.style.overflow !== 'hidden'
     // На границе для выхода нужно новое нажатие, а не автоповтор.
     if (
       delta &&

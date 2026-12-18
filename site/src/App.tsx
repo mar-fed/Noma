@@ -6,6 +6,7 @@ import MarmorinoResume from './components/MarmorinoResume'
 import MarmorinoStage from './components/MarmorinoStage'
 import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
+import Scagliola from './components/Scagliola'
 import { bindSmoothScroll } from './lib/smoothScroll'
 import {
   rememberIntro,
@@ -61,6 +62,16 @@ function App({ replay = false }: { replay?: boolean }) {
   }, [canScroll])
 
   useEffect(() => {
+    if (replay || phase !== 'ready' || location.hash !== '#scagliola') return
+    const frame = requestAnimationFrame(() => {
+      document
+        .getElementById('scagliola')
+        ?.scrollIntoView({ behavior: 'instant' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [phase, replay])
+
+  useEffect(() => {
     if (phase !== 'loading' || !video.current) return
     return trackHero(video.current, setProgress, () => {
       if (!replay) rememberIntro()
@@ -87,6 +98,7 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <About />}
       {!replay && <MarmorinoStage />}
       {!replay && <MarmorinoResume />}
+      {!replay && <Scagliola />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

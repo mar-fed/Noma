@@ -81,7 +81,8 @@ video {
 .about,
 .marmorino,
 .application,
-.marmorino-resume {
+.marmorino-resume,
+.scagliola {
   /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
   --unit: min(0.0625rem, 100vw / 390);
   --from-mobile: clamp(0px, (100vw - 24.375rem) / 378, var(--unit));
@@ -98,7 +99,8 @@ video {
   .about,
   .marmorino,
   .application,
-  .marmorino-resume {
+  .marmorino-resume,
+  .scagliola {
     --unit: calc(100vw / 1920);
     --desktop: var(--unit);
     --tablet: 0px;

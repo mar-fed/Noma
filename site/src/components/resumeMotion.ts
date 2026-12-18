@@ -180,8 +180,9 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
   const copy = root.querySelector('.resume-copy p')!
   const textVisibility = new IntersectionObserver(
     ([entry]) => {
-      if (entry.intersectionRatio >= 0.99)
-        root.toggleAttribute('data-copy-shown', true)
+      if (entry.intersectionRatio < 0.99) return
+      root.setAttribute('data-copy-shown', '')
+      textVisibility.disconnect()
     },
     { threshold: 0.99 },
   )
@@ -200,7 +201,6 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
       } else if (entry.intersectionRatio < 0.01) {
         active = false
         pointer = undefined
-        root.removeAttribute('data-copy-shown')
         root.removeAttribute('data-shown')
         reset()
       }
