@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import About from './components/About'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
+import MarmorinoResume from './components/MarmorinoResume'
 import MarmorinoStage from './components/MarmorinoStage'
 import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
@@ -21,6 +22,39 @@ function App({ replay = false }: { replay?: boolean }) {
   )
   const [progress, setProgress] = useState(0)
   const canScroll = !replay && (phase === 'entering' || phase === 'ready')
+
+  useEffect(() => {
+    const player = video.current!
+    const main = player.closest('main')!
+    // В WebKit у границы Intro иногда остаётся полоса видео меньше пикселя.
+    const minVisible = 0.01
+    let visible = true
+    function sync() {
+      main.toggleAttribute('data-hidden', document.hidden)
+      if (document.hidden || !visible) player.pause()
+      else if (player.paused)
+        void player.play().catch(() => {
+          // При запрете автовоспроизведения остаётся постер.
+        })
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.intersectionRatio >= minVisible
+        main.toggleAttribute(
+          'data-hero-covered',
+          entry.intersectionRatio >= 0.999,
+        )
+        sync()
+      },
+      { threshold: [minVisible, 0.999] },
+    )
+    observer.observe(player)
+    document.addEventListener('visibilitychange', sync)
+    return () => {
+      observer.disconnect()
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [])
 
   useEffect(() => {
     if (canScroll) return bindSmoothScroll()
@@ -52,6 +86,7 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <Intro />}
       {!replay && <About />}
       {!replay && <MarmorinoStage />}
+      {!replay && <MarmorinoResume />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

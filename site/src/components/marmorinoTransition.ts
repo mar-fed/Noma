@@ -65,7 +65,16 @@ export function bindMarmorinoTransition(
     } else update()
   }
 
-  const observer = new ResizeObserver(measure)
+  // Изменения высоты и отступов меняют размеры родительских секций.
+  // Выносим их из текущего цикла ResizeObserver.
+  let measureFrame = 0
+  const observer = new ResizeObserver(() => {
+    if (!measureFrame)
+      measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0
+        measure()
+      })
+  })
   for (const el of [about, scene, vase, block, title]) observer.observe(el)
   tabletLayout.addEventListener('change', measure)
   reduced.addEventListener('change', measure)
@@ -73,6 +82,7 @@ export function bindMarmorinoTransition(
   measure()
   return () => {
     observer.disconnect()
+    cancelAnimationFrame(measureFrame)
     tabletLayout.removeEventListener('change', measure)
     reduced.removeEventListener('change', measure)
     window.removeEventListener('scroll', update)

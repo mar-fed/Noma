@@ -15,7 +15,7 @@ export default function Hero({ videoRef, onEntered, showMenu }: HeroProps) {
         ref={videoRef}
         className="hero__video"
         poster="/video/Hero.jpg"
-        src="/video/Hero.mp4"
+        src="/video/Hero-compact.mp4"
         autoPlay
         muted
         loop

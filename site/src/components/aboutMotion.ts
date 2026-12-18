@@ -146,7 +146,16 @@ export function bindAboutMotion(section: HTMLElement) {
     update(performance.now())
   }
 
-  const observer = new ResizeObserver(measure)
+  // Изменения высоты и отступов меняют размеры родительских секций.
+  // Выносим их из текущего цикла ResizeObserver.
+  let measureFrame = 0
+  const observer = new ResizeObserver(() => {
+    if (!measureFrame)
+      measureFrame = requestAnimationFrame(() => {
+        measureFrame = 0
+        measure()
+      })
+  })
   for (const element of [scene, vase, title, mobile, ...lines.slice(1)])
     observer.observe(element)
   window.addEventListener('scroll', schedule, { passive: true })
@@ -155,6 +164,7 @@ export function bindAboutMotion(section: HTMLElement) {
   return () => {
     cancelAnimationFrame(frame)
     observer.disconnect()
+    cancelAnimationFrame(measureFrame)
     window.removeEventListener('scroll', schedule)
     reduced.removeEventListener('change', measure)
   }

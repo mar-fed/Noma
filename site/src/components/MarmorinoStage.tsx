@@ -1,14 +1,14 @@
 import { useLayoutEffect, useRef } from 'react'
 import Marmorino from './Marmorino'
-import desktop from '../assets/application.jpg'
-import tablet from '../assets/application-tablet.png'
-import fish from '../assets/application-fish.png'
-import shaping from '../assets/shaping.jpg'
-import shapingTablet from '../assets/shaping-tablet.png'
-import cranes from '../assets/shaping-cranes.png'
-import polishing from '../assets/polishing.jpg'
-import polishingTablet from '../assets/polishing-tablet.jpg'
-import flower from '../assets/polishing-flower.png'
+import desktop from '../assets/application.webp'
+import tablet from '../assets/application-tablet.webp'
+import fish from '../assets/application-fish.webp'
+import shaping from '../assets/shaping.webp'
+import shapingTablet from '../assets/shaping-tablet.webp'
+import cranes from '../assets/shaping-cranes.webp'
+import polishing from '../assets/polishing.webp'
+import polishingTablet from '../assets/polishing-tablet.webp'
+import flower from '../assets/polishing-flower.webp'
 import { bindGallery } from './marmorinoGallery'
 import './MarmorinoStage.css'
 
@@ -110,7 +110,7 @@ function Thumbnail({ src, id }: { src: string; id: string }) {
       >
         <rect width="172" height="250" fill="#a8a6a4" />
         <image
-          href={src}
+          data-src={src}
           preserveAspectRatio={src === fish ? 'xMidYMid meet' : 'none'}
           width="172"
           height="250"
@@ -144,9 +144,9 @@ export default function MarmorinoStage() {
                         ? '(3/5 < aspect-ratio <= 6/5)'
                         : '(aspect-ratio <= 6/5)'
                     }
-                    srcSet={tablet}
+                    data-src={tablet}
                   />
-                  <img src={desktop} alt="" loading="lazy" />
+                  <img data-src={desktop} alt="" />
                 </picture>
                 <h3 id={id + '-title'} className="application__line">
                   <span>{title}</span>

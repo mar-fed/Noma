@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
-import bird from '../assets/marmorino-bird.png'
+import bird from '../assets/marmorino-bird.webp'
 import { bindMarmorinoTransition } from './marmorinoTransition'
 import './Marmorino.css'
 

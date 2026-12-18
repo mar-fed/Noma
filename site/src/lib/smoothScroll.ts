@@ -9,7 +9,7 @@ export function bindSmoothScroll(settings = scrollDefaults) {
   let lenis: Lenis | undefined
 
   function syncMenu() {
-    if (root.style.overflow === 'hidden') lenis?.stop()
+    if (document.hidden || root.style.overflow === 'hidden') lenis?.stop()
     else lenis?.start()
   }
 
@@ -34,9 +34,11 @@ export function bindSmoothScroll(settings = scrollDefaults) {
   const observer = new MutationObserver(syncMenu)
   observer.observe(root, { attributes: true, attributeFilter: ['style'] })
   reduced.addEventListener('change', syncMotion)
+  document.addEventListener('visibilitychange', syncMenu)
   syncMotion()
   return () => {
     observer.disconnect()
+    document.removeEventListener('visibilitychange', syncMenu)
     reduced.removeEventListener('change', syncMotion)
     lenis?.destroy()
   }

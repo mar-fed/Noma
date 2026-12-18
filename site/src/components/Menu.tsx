@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import logo from '../assets/menu-logo.svg'
-import marmorino from '../assets/menu/marmorino.png'
-import scagliola from '../assets/menu/scagliola.png'
-import liquidMarble from '../assets/menu/liquid-marble.png'
-import gallery from '../assets/menu/gallery.png'
+import marmorino from '../assets/menu/marmorino.webp'
+import scagliola from '../assets/menu/scagliola.webp'
+import liquidMarble from '../assets/menu/liquid-marble.webp'
+import gallery from '../assets/menu/gallery.webp'
 import MenuIcon from './MenuIcon'
 import './Menu.css'
 

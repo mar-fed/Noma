@@ -58,8 +58,8 @@
 @media (aspect-ratio <= 3/5) {
   /* Мобильный кадр заполняет поля сверху и снизу. Совмещаем с ним
      скульптуру из оригинала 3426 × 2124 по высоте и положению. */
-  .application--application picture {
-    background: center / cover url('../assets/application-mobile.png');
+  [data-prepared] .application--application picture {
+    background: center / cover url('../assets/application-mobile.webp');
   }
   .application--application picture img {
     position: absolute;
@@ -71,15 +71,15 @@
 }
 @media (aspect-ratio > 6/5) {
   .application--application {
-    --photo: url('../assets/application.jpg');
+    --photo: url('../assets/application.webp');
     --silhouette: 0.832;
   }
   .application--shaping {
-    --photo: url('../assets/shaping.jpg');
+    --photo: url('../assets/shaping.webp');
     --silhouette: 0.865;
   }
   .application--polishing {
-    --photo: url('../assets/polishing.jpg');
+    --photo: url('../assets/polishing.webp');
     --silhouette: 0.845;
   }
   .application picture {
@@ -100,8 +100,8 @@
   }
 
   /* Продолжаем тёмный фон по краям, не растягивая саму скульптуру. */
-  .application picture::before,
-  .application picture::after {
+  [data-prepared] .application picture::before,
+  [data-prepared] .application picture::after {
     content: '';
     position: absolute;
     inset: auto auto 0 0;

@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'react'
 import { bindAboutMotion } from './aboutMotion'
-import vase from '../assets/about-vase.png'
+import vase from '../assets/about-vase.webp'
 import './About.css'
 
 const rows = [
@@ -41,12 +41,25 @@ export default function About({
   bindMotion?: typeof bindAboutMotion
 }) {
   const section = useRef<HTMLElement>(null)
+  useLayoutEffect(() => {
+    const root = section.current!
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return
+        root.querySelector('img')!.src = vase
+        observer.disconnect()
+      },
+      { rootMargin: '75% 0px' },
+    )
+    observer.observe(root)
+    return () => observer.disconnect()
+  }, [])
   useLayoutEffect(() => bindMotion(section.current!), [bindMotion])
 
   return (
     <section ref={section} id="about" aria-labelledby="about-title">
       <div className="about">
-        <img className="about__vase" src={vase} alt="" loading="lazy" />
+        <img className="about__vase" alt="" />
         <h2 id="about-title" className="about__title">
           <Mask>the path</Mask> <Mask>to stone</Mask>
         </h2>

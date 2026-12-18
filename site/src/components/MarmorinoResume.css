@@ -1,0 +1,136 @@
+.marmorino-resume {
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: 100dvh;
+  background: #f0ece7;
+  padding: calc(20 * var(--unit));
+  --compact: calc(var(--tablet) + var(--desktop));
+}
+
+.marmorino-resume[data-preload] {
+  background: #f0ece7 url('../assets/resume/base.webp') center / cover;
+}
+
+.marmorino-resume canvas {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 450ms ease;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.marmorino-resume[data-shown] canvas {
+  opacity: 1;
+}
+
+.resume-radius {
+  position: absolute;
+  visibility: hidden;
+  width: calc(
+    75.2 * var(--mobile) + 130.88 * var(--tablet) + 152.32 * var(--desktop)
+  );
+}
+
+@media (any-hover: hover) and (any-pointer: fine) {
+  .resume-radius {
+    width: calc(
+      94 * var(--mobile) + 163.6 * var(--tablet) + 190.4 * var(--desktop)
+    );
+  }
+}
+
+.resume-copy {
+  position: relative;
+  display: grid;
+  gap: calc(60 * var(--unit));
+  align-items: start;
+  font-size: calc(14 * var(--mobile) + 18 * var(--compact));
+  line-height: calc(18 * var(--mobile) + 19.8 * var(--compact));
+  letter-spacing: -0.6px;
+  color: #686868;
+}
+
+.resume-copy > .resume-line {
+  height: calc(18 * var(--unit));
+  margin-top: calc(2 * var(--compact));
+}
+
+.resume-copy > .resume-line:last-child {
+  margin-top: calc(6 * var(--compact));
+  --delay: 240ms;
+}
+
+.resume-copy p {
+  color: var(--color-ink);
+  font-size: calc(20 * var(--mobile) + 26 * var(--compact));
+  line-height: 1.04;
+  --delay: 80ms;
+}
+
+.resume-copy p .resume-line {
+  height: calc(23 * var(--mobile) + 34 * var(--compact));
+}
+
+.resume-copy p .resume-line:last-child {
+  height: calc(23 * var(--mobile) + 35 * var(--compact));
+  margin-top: calc(-4 * var(--unit));
+  --delay: 160ms;
+}
+
+@media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem)) {
+  .marmorino-resume {
+    padding: calc(40 * var(--desktop));
+  }
+  .resume-copy {
+    grid-template-columns: calc(353 * var(--desktop)) 1fr calc(
+        18 * var(--desktop)
+      );
+    align-items: first baseline;
+    gap: 0;
+    line-height: calc(18 * var(--desktop));
+  }
+  .resume-copy > .resume-line,
+  .resume-copy > .resume-line:last-child {
+    margin-top: 0;
+  }
+  .resume-copy p {
+    font-size: calc(32 * var(--desktop));
+    line-height: calc(30 * var(--desktop));
+  }
+}
+
+.resume-line {
+  display: block;
+  clip-path: inset(-0.1em -0.12em);
+}
+
+.resume-line > span {
+  display: block;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(100%);
+}
+
+.marmorino-resume[data-copy-shown] .resume-line > span {
+  animation: resume-enter var(--entrance);
+  animation-delay: var(--delay, 0ms);
+}
+
+@keyframes resume-enter {
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .resume-line > span {
+    opacity: 1;
+    transform: none;
+    animation: none !important;
+  }
+}

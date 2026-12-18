@@ -70,3 +70,10 @@ body {
     stroke-dashoffset: -1;
   }
 }
+
+/* При возврате продолжаем линии с той же фазы. */
+main[data-hero-covered] .page-background path,
+main:has(.marmorino-gallery[data-open]) .page-background path,
+main[data-hidden] .page-background path {
+  animation-play-state: paused;
+}

@@ -27,6 +27,14 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   let touchInside = false
   let approaching = false
   let restoreSlide = false
+  let alignFrame = 0
+
+  function cancelAlignment() {
+    if (!alignFrame) return
+    cancelAnimationFrame(alignFrame)
+    alignFrame = 0
+    schedule()
+  }
 
   function distance() {
     return offset - root.getBoundingClientRect().top
@@ -42,6 +50,20 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     // targetScroll у Lenis.
     if (Math.abs(window.scrollY - y) > 1)
       window.scrollTo({ top: y, behavior: 'instant' })
+  }
+
+  function loadPhotos() {
+    if (gallery.hasAttribute('data-prepared')) return
+    for (const slide of slides) {
+      const source = slide.querySelector('source')!
+      const image = slide.querySelector('img')!
+      const thumbnail = slide.querySelector('image')!
+      source.srcset = source.dataset.src!
+      image.src = image.dataset.src!
+      thumbnail.setAttribute('href', thumbnail.dataset.src!)
+    }
+    gallery.setAttribute('data-prepared', '')
+    prepareNeighbors()
   }
 
   // WebKit может освободить декодированное фото скрытого слайда.
@@ -127,7 +149,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
 
   function draw() {
     frame = 0
-    if (reduced.matches) return
+    if (reduced.matches || alignFrame) return
     // При повороте scroll может прийти раньше ResizeObserver.
     if (
       pinned &&
@@ -139,6 +161,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       return
     }
     let d = distance()
+    if (d >= 0) loadPhotos()
     if (d < 0 && previousDistance < 0 && previousDistance !== -Infinity) return
     const open = d >= step - 2
     // Ушли из галереи, пока загружалось следующее фото.
@@ -184,6 +207,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
 
   function measure() {
     if (reduced.matches) {
+      cancelAlignment()
       gallery.removeAttribute('data-open')
       root.style.removeProperty('scroll-margin-top')
       restoreSlide ||= pinned
@@ -202,8 +226,17 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     step = Math.max(1, (root.offsetHeight - pin.offsetHeight) / slides.length)
     if (pinned || restoreSlide) {
       restoreSlide = false
-      Lenis.get(document.documentElement)?.resize()
-      align(current)
+      // About и переход к Marmorino меняют высоту и отступ в следующем
+      // кадре. До их пересчёта позиция прокрутки не определяет слайд.
+      cancelAnimationFrame(alignFrame)
+      alignFrame = requestAnimationFrame(() => {
+        alignFrame = requestAnimationFrame(() => {
+          alignFrame = 0
+          Lenis.get(document.documentElement)?.resize()
+          align(current)
+          schedule()
+        })
+      })
     }
     for (const slide of slides)
       slide.toggleAttribute('inert', slide !== slides[current])
@@ -259,6 +292,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       document.documentElement.style.overflow === 'hidden'
     )
       return
+    cancelAlignment()
     approaching = false
     if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) {
       // Не передаём Lenis вертикальную часть диагонального жеста на слайде.
@@ -294,6 +328,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   }
 
   function touchStart(event: TouchEvent) {
+    cancelAlignment()
     approaching =
       !reduced.matches &&
       document.documentElement.style.overflow !== 'hidden' &&
@@ -329,9 +364,11 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       event.ctrlKey ||
       event.defaultPrevented ||
       (event.target instanceof Element &&
-        event.target.closest('button,input,textarea,select,[contenteditable]'))
+        (event.target.closest('input,textarea,select,[contenteditable]') ||
+          (event.key === ' ' && event.target.closest('button'))))
     )
       return
+    cancelAlignment()
     approaching = false
     const delta = ['ArrowDown', 'PageDown'].includes(event.key)
       ? 1
@@ -362,8 +399,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   const prepare = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return
-      for (const slide of slides) slide.querySelector('img')!.loading = 'eager'
-      prepareNeighbors()
+      loadPhotos()
       prepare.disconnect()
     },
     { rootMargin: '100% 0px' },
@@ -405,6 +441,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     prepare.disconnect()
     observer.disconnect()
     cancelAnimationFrame(frame)
+    cancelAnimationFrame(alignFrame)
     for (const animation of transition) animation.cancel()
     transition = []
   }
