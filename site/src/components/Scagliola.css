@@ -2,7 +2,7 @@
   display: grid;
   align-items: center;
   position: relative;
-  min-height: 100dvh;
+  min-height: 100svh;
   overflow: clip;
   --sculpture: calc(
     620 * var(--mobile) + 846 * var(--tablet) + 1031 * var(--desktop)
@@ -11,7 +11,7 @@
   --safe-top: calc(
     4.625rem + 16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop)
   );
-  --available: max(10rem, 100dvh - var(--safe-top) - 1.25rem);
+  --available: max(10rem, 100svh - var(--safe-top) - 1.25rem);
   --rows-height: 400;
   --text-unit: min(
     calc(100vw / 390),
@@ -20,12 +20,12 @@
   /* Видимый силуэт занимает участок от 10,7% до 91,7% высоты PNG. */
   --photo-height: min(
     var(--sculpture),
-    95.46dvh,
+    95.46svh,
     calc(var(--available) / 0.81)
   );
   --shift: max(
     0px,
-    var(--safe-top) - 50dvh +
+    var(--safe-top) - 50svh +
       max(
         var(--rows-height) * var(--text-unit) / 2,
         0.393 * var(--photo-height)
@@ -68,6 +68,7 @@
   left: 50%;
   top: calc(50% + var(--shift));
   height: var(--photo-height);
+  aspect-ratio: auto 690 / 1236;
   width: auto;
   max-width: none;
   user-select: none;
@@ -134,4 +135,8 @@
   .scagliola h2[data-revealed] .scagliola__line > span {
     transition: transform 1200ms cubic-bezier(0.34, 0, 0.16, 1);
   }
+}
+
+.scagliola__sculpture:not([data-loaded]) {
+  background: center / 100% 100% no-repeat url('../assets/preview/scagliola-690.webp');
 }

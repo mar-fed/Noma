@@ -19,10 +19,11 @@
   justify-content: flex-end;
   gap: 1.5625rem;
   height: 100vh;
-  height: 100dvh;
+  /* Панели браузера при прокрутке не должны сдвигать Intro. */
+  height: 100svh;
   /* Keep the entering text from extending the page below the viewport. */
   overflow: hidden;
-  padding: 0 var(--gutter) min(var(--bottom), 12dvh);
+  padding: 0 var(--gutter) min(var(--bottom), 12svh);
   background: var(--color-beige);
   color: white;
   text-align: center;

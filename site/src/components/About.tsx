@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import { bindAboutMotion } from './aboutMotion'
 import vase from '../assets/about-vase.webp'
+import smallVase from '../assets/about-vase-540.webp'
 import './About.css'
 
 const rows = [
@@ -46,10 +47,12 @@ export default function About({
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return
-        root.querySelector('img')!.src = vase
+        const image = root.querySelector('img')!
+        image.srcset = smallVase + ' 540w, ' + vase + ' 948w'
+        image.src = vase
         observer.disconnect()
       },
-      { rootMargin: '75% 0px' },
+      { rootMargin: '95% 0px' },
     )
     observer.observe(root)
     return () => observer.disconnect()
@@ -59,7 +62,12 @@ export default function About({
   return (
     <section ref={section} id="about" aria-labelledby="about-title">
       <div className="about">
-        <img className="about__vase" alt="" />
+        <img
+          className="about__vase"
+          alt=""
+          sizes="(max-width: 767px) 180px, 320px"
+          fetchPriority="high"
+        />
         <h2 id="about-title" className="about__title">
           <Mask>the path</Mask> <Mask>to stone</Mask>
         </h2>

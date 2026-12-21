@@ -14,6 +14,22 @@ import {
   trackHero,
 } from './components/heroLoading'
 
+// При временном сбое повторяем запрос без перезагрузки страницы.
+// Сохраняем picture/srcset, чтобы браузер сам выбрал версию для экрана.
+function retryImage({ target }: React.SyntheticEvent) {
+  if (!(target instanceof HTMLImageElement) || !target.src) return
+  const attempt = Number(target.dataset.retry ?? 0)
+  if (attempt >= 2) return
+  target.dataset.retry = String(attempt + 1)
+  window.setTimeout(
+    () => {
+      if (target.isConnected && target.complete && !target.naturalWidth)
+        target.setAttribute('src', target.src)
+    },
+    attempt ? 2000 : 400,
+  )
+}
+
 type Phase = 'loading' | 'opening' | 'entering' | 'ready'
 
 function App({ replay = false }: { replay?: boolean }) {
@@ -91,7 +107,16 @@ function App({ replay = false }: { replay?: boolean }) {
   }, [phase])
 
   return (
-    <main data-intro={phase}>
+    <main
+      data-intro={phase}
+      onErrorCapture={retryImage}
+      onLoadCapture={({ target }) => {
+        if (target instanceof HTMLImageElement) {
+          target.dataset.loaded = ''
+          delete target.dataset.retry
+        }
+      }}
+    >
       {!replay && <PageBackground />}
       <Hero showMenu videoRef={video} onEntered={() => setPhase('ready')} />
       {!replay && <Intro />}

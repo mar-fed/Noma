@@ -7,13 +7,13 @@
   );
   position: relative;
   overflow: clip;
-  --heading-y: min(var(--title-top), 18.52dvh);
+  --heading-y: min(var(--title-top), 18.52svh);
   /* Десктопный фрейм Figma 1920 × 1080. Птица 1200 × 1084 у правого края. */
   --bird-width: 62.5vw;
   --bird-height: calc(var(--bird-width) * 1084 / 1200);
   --bird-x: calc(100% - var(--bird-width));
-  --bird-y: max(100dvh * 140 / 1080, 107dvh - var(--bird-height));
-  height: 100dvh;
+  --bird-y: max(100svh * 140 / 1080, 107svh - var(--bird-height));
+  height: 100svh;
 }
 
 /* Размер птицы зависит только от ширины. Вся композиция прижата к низу.
@@ -59,7 +59,7 @@
   @media (orientation: landscape) and (height >= 37.5rem) {
     .marmorino:last-child,
     .marmorino-pin > .marmorino {
-      max-height: max(100dvh, calc(0.75 * var(--composition-height)));
+      max-height: max(100svh, calc(0.75 * var(--composition-height)));
     }
   }
 
@@ -149,4 +149,8 @@
   to {
     translate: 0 0;
   }
+}
+
+.marmorino__bird:not([data-loaded]) {
+  background: center / 100% 100% no-repeat url('../assets/preview/marmorino-bird.webp');
 }

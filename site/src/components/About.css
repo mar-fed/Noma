@@ -13,9 +13,9 @@
   align-items: center;
   justify-content: center;
   min-height: 100vh;
-  min-height: 100dvh;
+  min-height: 100svh;
   /* На 1920 × 1080 центр группы на 72 px ниже центра окна. */
-  padding-block: calc(6dvh + min(144 * var(--desktop), 14dvh)) 6dvh;
+  padding-block: calc(6svh + min(144 * var(--desktop), 14svh)) 6svh;
 }
 
 .about__vase {
@@ -25,8 +25,8 @@
   );
   /* На низких экранах оставляем место для текста и полей. */
   max-height: max(
-    25dvh,
-    88dvh - min(144 * var(--desktop), 14dvh) - var(--image-gap) -
+    25svh,
+    88svh - min(144 * var(--desktop), 14svh) - var(--image-gap) -
       var(--title-height) - var(--copy-gap) - var(--copy-height)
   );
   aspect-ratio: 1899 / 3402;
@@ -179,4 +179,8 @@
   to {
     translate: 0 0;
   }
+}
+
+.about__vase:not([data-loaded]) {
+  background: center / 100% 100% no-repeat url('../assets/preview/about-vase.webp');
 }

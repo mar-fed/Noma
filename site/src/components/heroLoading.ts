@@ -39,7 +39,7 @@ export function trackHero(
   const graphics = [
     poster,
     ...document.querySelectorAll<HTMLImageElement>(
-      '.hero__menu img, .preloader__mask',
+      '.hero__menu img, .preloader__mask, .intro__stone',
     ),
   ]
   let fontsReady = false

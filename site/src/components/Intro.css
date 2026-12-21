@@ -9,14 +9,14 @@
   display: grid;
   place-items: center;
   height: 100vh;
-  height: 100dvh;
+  height: 100svh;
   overflow: clip;
 }
 
 .intro__composition {
   position: relative;
   /* Отношение высоты окна к высоте композиции с запасом по краям. */
-  scale: min(1, tan(atan2(100dvh, var(--scene-height))));
+  scale: min(1, tan(atan2(100svh, var(--scene-height))));
 }
 
 .intro__title {

@@ -146,7 +146,11 @@ export default function MarmorinoStage() {
                     }
                     data-src={tablet}
                   />
-                  <img data-src={desktop} alt="" />
+                  <img
+                    data-src={desktop}
+                    alt=""
+                    fetchPriority={i === 0 ? 'high' : 'low'}
+                  />
                 </picture>
                 <h3 id={id + '-title'} className="application__line">
                   <span>{title}</span>

@@ -169,6 +169,7 @@ export default function Scagliola() {
       <img
         className="scagliola__sculpture"
         loading="lazy"
+        fetchPriority="high"
         decoding="async"
         alt=""
         src={large}

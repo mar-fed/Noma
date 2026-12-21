@@ -285,16 +285,14 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     }
     if (!image) return
     pendingImage = image
-    void image.decode().then(
-      () => {
-        if (pendingImage !== image) return
-        show(index, true)
-        align(index)
-      },
-      () => {
-        if (pendingImage === image) pendingImage = undefined
-      },
-    )
+    // Если оригинал недоступен, остаётся фон с лёгкой версией фото.
+    // Ошибка сети не должна запирать посетителя в галерее.
+    const enter = () => {
+      if (pendingImage !== image) return
+      show(index, true)
+      align(index)
+    }
+    void image.decode().then(enter, enter)
   }
 
   function wheel(event: WheelEvent) {
@@ -432,6 +430,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     { rootMargin: '100% 0px' },
   )
   prepare.observe(root)
+  // Скрытие адресной строки без изменения геометрии не требует align().
   const observer = new ResizeObserver(measure)
   for (const el of [root, pin, gallery]) observer.observe(el)
   const controller = new AbortController()
@@ -458,7 +457,6 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     signal,
   })
   window.addEventListener('keydown', keyboard, { signal })
-  window.addEventListener('resize', measure, { signal })
   window.addEventListener('scroll', schedule, { passive: true, signal })
   reduced.addEventListener('change', measure, { signal })
   measure()

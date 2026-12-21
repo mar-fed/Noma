@@ -8,18 +8,25 @@
   position: sticky;
   top: 0;
 }
+/* При скрытой панели фото закрывает весь экран. Подписи остаются
+   в видимой области даже с открытой панелью. */
+@media (prefers-reduced-motion: no-preference) {
+  .marmorino-gallery .application {
+    padding-bottom: calc(var(--edge) + 100lvh - 100svh);
+  }
+}
 .marmorino-gallery {
   overflow: hidden;
   --opening: 0;
   /* Нижняя точка эллипса неподвижна (1862 / 1080 в раскадровке).
      При 1920 × 1080 радиусы по вертикали в ключевых кадрах 509,5 и 861 px. */
-  --base: calc(100dvh * 1862 / 1080);
-  --ratio: max(1, tan(atan2(78dvw, 100dvh)));
+  --base: calc(100lvh * 1862 / 1080);
+  --ratio: max(1, tan(atan2(78vw, 100lvh)));
   --half: calc(50vw / var(--ratio));
   --end: calc(
     (var(--base) + var(--half) * tan(atan2(var(--half), var(--base)))) / 2 + 2px
   );
-  --start: calc((var(--base) - 100dvh) / 2);
+  --start: calc((var(--base) - 100lvh) / 2);
   --radius: calc(var(--start) + (var(--end) - var(--start)) * var(--opening));
   clip-path: ellipse(
     calc(var(--radius) * var(--ratio)) var(--radius) at 50%
@@ -27,7 +34,7 @@
   );
   position: absolute;
   inset: auto 0 0;
-  height: 100dvh;
+  height: 100lvh;
   background: #151515;
 }
 .application {
@@ -55,11 +62,26 @@
   height: 100%;
   object-fit: cover;
 }
+/* Пока оригиналы в пути, показываем компактные версии тех же работ. */
+.application--application picture {
+  background: center / cover url('../assets/preview/application.webp');
+}
+.application--shaping picture {
+  background: center / cover url('../assets/preview/shaping-tablet.webp');
+}
+.application--polishing picture {
+  background: center / cover url('../assets/preview/polishing-tablet.webp');
+}
 @media (aspect-ratio <= 3/5) {
+  .application--application picture {
+    background-image: url('../assets/preview/application-mobile.webp');
+  }
   /* Мобильный кадр заполняет поля сверху и снизу. Совмещаем с ним
      скульптуру из оригинала 3426 × 2124 по высоте и положению. */
   [data-prepared] .application--application picture {
-    background: center / cover url('../assets/application-mobile.webp');
+    background-image:
+      url('../assets/application-mobile.webp'),
+      url('../assets/preview/application-mobile.webp');
   }
   .application--application picture img {
     position: absolute;
@@ -86,13 +108,13 @@
     /* Доля высоты фото от верха скульптуры до нижнего края снимка.
        На низких экранах оставляем под меню минимум 12px. */
     --photo-height: min(
-      100dvh,
-      (100dvh - var(--edge) - 3.875rem - 12px) / var(--silhouette)
+      100lvh,
+      (100lvh - var(--edge) - 3.875rem - 12px) / var(--silhouette)
     );
-    --photo-top: calc(100dvh - var(--photo-height));
+    --photo-top: calc(100lvh - var(--photo-height));
     mask-image: linear-gradient(
       transparent var(--photo-top),
-      black min(2 * var(--photo-top), var(--photo-top) + 12dvh)
+      black min(2 * var(--photo-top), var(--photo-top) + 12lvh)
     );
     display: flex;
     justify-content: center;
@@ -164,10 +186,10 @@
     flex-direction: column-reverse;
     align-items: flex-start;
     min-width: calc(259 * var(--desktop));
-    gap: min(4dvh, 40 * var(--desktop));
+    gap: min(4svh, 40 * var(--desktop));
   }
   .application__thumb {
-    width: min(17dvh, 172 * var(--desktop));
+    width: min(17svh, 172 * var(--desktop));
   }
 }
 /* На узком экране оставляем место под фиксированным меню. */
@@ -180,7 +202,7 @@
   .application__thumb {
     width: min(
       22vw,
-      14dvh,
+      14svh,
       84 * var(--mobile) + 130 * var(--tablet) + 172 * var(--desktop)
     );
   }
@@ -204,7 +226,7 @@
     gap: 10px;
   }
   .application__thumb {
-    width: 18dvh;
+    width: 18svh;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -284,7 +306,7 @@
 }
 @media (prefers-reduced-motion: reduce) {
   .application {
-    min-height: 100dvh;
+    min-height: 100svh;
   }
   .marmorino-gallery {
     height: auto;

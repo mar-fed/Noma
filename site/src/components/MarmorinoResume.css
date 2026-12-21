@@ -2,14 +2,15 @@
   position: relative;
   display: grid;
   align-items: center;
-  min-height: 100dvh;
-  background: #f0ece7;
+  min-height: 100svh;
+  background: #f0ece7 url('../assets/preview/base.webp') center / cover;
   padding: calc(20 * var(--unit));
   --compact: calc(var(--tablet) + var(--desktop));
 }
 
 .marmorino-resume[data-preload] {
-  background: #f0ece7 url('../assets/resume/base.webp') center / cover;
+  background-image:
+    url('../assets/resume/base.webp'), url('../assets/preview/base.webp');
 }
 
 .marmorino-resume canvas {
