@@ -1,6 +1,11 @@
 import { createPasses } from './resumePasses'
 
-type Sources = { relief: string; mobileRelief: string; grain: string }
+type Sources = {
+  relief: string
+  mobileRelief: string
+  grain: string
+  tabletAnchor: number
+}
 
 export function bindRelief(root: HTMLElement, sources: Sources) {
   const canvas = root.querySelector('canvas')!
@@ -65,6 +70,8 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
     prepareFrame = 0
     if (!root.hasAttribute('data-preload') || document.hidden) return
     const src = phone.matches ? sources.mobileRelief : sources.relief
+    const aspect = width / height
+    const anchor = aspect > 0.6 && aspect <= 1.2 ? sources.tabletAnchor : 0.5
     const size = radius.getBoundingClientRect().width
     const key = [src, width, height, devicePixelRatio, size].join(':')
     if (key === preparing || !width || !height) return
@@ -82,7 +89,7 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
     ) {
       if (signal.aborted || preparing !== key) return
       passes ??= createPasses(canvas)
-      passes.prepare(w, h, size, image, grain)
+      passes.prepare(w, h, size, image, anchor, grain)
       prepared = key
       preparing = ''
       schedule()
@@ -127,7 +134,7 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
         grain: new URL(sources.grain, location.href).href,
         w,
         h,
-        aspect: width / height,
+        anchor,
       })
     } catch {
       fallback()

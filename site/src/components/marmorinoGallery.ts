@@ -17,6 +17,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
   let pinned = false
   let previousDistance = -Infinity
   let lastWheel = -Infinity
+  let lastDirection = 0
   let lastDelta = 0
   let peak = 0
   let used = false
@@ -316,19 +317,50 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     const gap = now - lastWheel
     // Пауза или новый импульс после затухания отделяет жест от инерции.
     const renewed = lastDelta < peak * 0.6 && strength > lastDelta * 1.5 + 4
-    if (gap > 200 || renewed) {
+    const direction = Math.sign(delta)
+    const reversed = direction !== lastDirection && strength >= 4
+    if (gap > 200 || renewed || reversed) {
       used = false
       accumulated = 0
       peak = 0
     }
+    lastDirection = direction
     lastWheel = now
     lastDelta = strength
     peak = Math.max(peak, strength)
     accumulated += delta
     if (returning === 'touch' || delta > 0) returning = undefined
-    if (delta < 0 && distance() > step * slides.length + 2) returning = 'wheel'
+    const remaining = distance() - step * slides.length
+    if (delta < 0 && remaining > 2) {
+      returning = 'wheel'
+      const lenis = Lenis.get(document.documentElement)
+      if (!lenis || lenis.isStopped || lenis.isLocked) return
+      // Учитываем уже накопленную инерцию. Если цель пересекает Polishing,
+      // тормозим до границы, не дожидаясь перелёта и коррекции через align.
+      const end = Math.round(window.scrollY - remaining)
+      const travel =
+        window.scrollY -
+        lenis.targetScroll -
+        delta * lenis.options.wheelMultiplier
+      if (lenis.isScrolling === 'smooth' && lenis.userData.galleryReturn) {
+        event.preventDefault()
+        return
+      }
+      if (travel < remaining - 1) return
+      event.preventDefault()
+      // Для резкого одиночного импульса с места смягчаем и первый кадр.
+      // Если страница уже движется, сохраняем скорость в начале торможения.
+      const fromRest = Math.abs(lenis.velocity) < 1 && remaining > step / 2
+      const seconds = (2 * remaining) / (travel * 60 * lenis.options.lerp)
+      lenis.scrollTo(end, {
+        duration: fromRest ? 0.32 : Math.min(0.32, Math.max(0.12, seconds)),
+        easing: fromRest ? (t) => t * t * (3 - 2 * t) : (t) => t * (2 - t),
+        userData: { galleryReturn: true },
+      })
+      return
+    }
     // Между событием scroll и draw может прийти ещё один wheel.
-    else if (returning) {
+    if (returning) {
       event.preventDefault()
       schedule()
       return

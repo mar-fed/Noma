@@ -71,6 +71,16 @@ export function trackHero(
   }
   function finish() {
     stop()
+    // Под прелоадером видео может догнать край буфера. Начинаем показ
+    // с уже загруженного начала, пока браузер докачивает остаток.
+    if (
+      !video.error &&
+      video.currentTime > 0 &&
+      video.buffered.length &&
+      video.buffered.start(0) < 0.05 &&
+      bufferedFraction(video) < 0.999
+    )
+      video.currentTime = 0
     done()
   }
 

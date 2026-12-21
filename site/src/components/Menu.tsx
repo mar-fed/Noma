@@ -17,6 +17,11 @@ type Section = (typeof sections)[number]
 
 function currentSection() {
   const middle = window.innerHeight / 2
+  for (const id of ['about-scagliola', 'scagliola-resume']) {
+    const process = document.getElementById(id)?.getBoundingClientRect()
+    if (process && process.top <= middle && process.bottom > middle)
+      return sections.find((section) => section.id === 'scagliola')!
+  }
   return (
     sections.find(({ id }) => {
       const bounds = document.getElementById(id)?.getBoundingClientRect()

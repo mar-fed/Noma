@@ -10,6 +10,7 @@ import polishing from '../assets/polishing.webp'
 import polishingTablet from '../assets/polishing-tablet.webp'
 import flower from '../assets/polishing-flower.webp'
 import { bindGallery } from './marmorinoGallery'
+import PhotoMask from './PhotoMask'
 import './MarmorinoStage.css'
 
 const slides = [
@@ -51,16 +52,6 @@ const slides = [
   },
 ]
 
-// Координаты в макете миниатюры 172 × 250.
-const drops = [
-  [85, 124, 94],
-  [23, 48, 68],
-  [140, 54, 76],
-  [35, 212, 77],
-  [147, 205, 73],
-  [92, 22, 58],
-]
-
 function Thumbnail({ src, id }: { src: string; id: string }) {
   return (
     <svg
@@ -68,42 +59,7 @@ function Thumbnail({ src, id }: { src: string; id: string }) {
       viewBox="0 0 172 250"
       aria-hidden="true"
     >
-      <defs>
-        <filter
-          id={id + '-blend'}
-          x="-50%"
-          y="-50%"
-          width="200%"
-          height="200%"
-          colorInterpolationFilters="sRGB"
-        >
-          <feGaussianBlur stdDeviation="8" />
-          <feColorMatrix
-            type="matrix"
-            values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 24 -10"
-          />
-        </filter>
-        <mask
-          id={id + '-reveal'}
-          maskUnits="userSpaceOnUse"
-          x="0"
-          y="0"
-          width="172"
-          height="250"
-        >
-          <g filter={`url(#${id}-blend)`} fill="white">
-            {drops.map(([x, y, r], i) => (
-              <circle
-                key={x}
-                cx={x}
-                cy={y}
-                r={r}
-                style={{ animationDelay: i * 150 + 'ms' }}
-              />
-            ))}
-          </g>
-        </mask>
-      </defs>
+      <PhotoMask id={id} />
       <g
         className="application__photo"
         style={{ '--reveal': `url(#${id}-reveal)` } as React.CSSProperties}

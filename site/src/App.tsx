@@ -2,10 +2,11 @@ import { useEffect, useRef, useState } from 'react'
 import About from './components/About'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
-import MarmorinoResume from './components/MarmorinoResume'
+import MaterialResume from './components/MaterialResume'
 import MarmorinoStage from './components/MarmorinoStage'
 import PageBackground from './components/PageBackground'
 import Preloader from './components/Preloader'
+import ScagliolaProcess from './components/ScagliolaProcess'
 import Scagliola from './components/Scagliola'
 import { bindSmoothScroll } from './lib/smoothScroll'
 import {
@@ -78,11 +79,16 @@ function App({ replay = false }: { replay?: boolean }) {
   }, [canScroll])
 
   useEffect(() => {
-    if (replay || phase !== 'ready' || location.hash !== '#scagliola') return
+    if (replay || phase !== 'ready') return
+    const id = location.hash.slice(1)
+    if (
+      id !== 'scagliola' &&
+      id !== 'about-scagliola' &&
+      id !== 'scagliola-resume'
+    )
+      return
     const frame = requestAnimationFrame(() => {
-      document
-        .getElementById('scagliola')
-        ?.scrollIntoView({ behavior: 'instant' })
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' })
     })
     return () => cancelAnimationFrame(frame)
   }, [phase, replay])
@@ -122,8 +128,10 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <Intro />}
       {!replay && <About />}
       {!replay && <MarmorinoStage />}
-      {!replay && <MarmorinoResume />}
+      {!replay && <MaterialResume material="marmorino" />}
       {!replay && <Scagliola />}
+      {!replay && <ScagliolaProcess />}
+      {!replay && <MaterialResume material="scagliola" />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

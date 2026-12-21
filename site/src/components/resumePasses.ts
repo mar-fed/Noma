@@ -50,6 +50,7 @@ export function createPasses(canvas: HTMLCanvasElement) {
     height: number,
     size: number,
     photo: HTMLImageElement | ImageBitmap,
+    anchor: number,
     grain?: HTMLImageElement,
   ) {
     canvas.width = relief.canvas.width = width
@@ -57,13 +58,7 @@ export function createPasses(canvas: HTMLCanvasElement) {
     mask.canvas.width = Math.round(canvas.clientWidth / 2)
     mask.canvas.height = Math.round(canvas.clientHeight / 2)
     radius = size / 2
-    if (grain)
-      paintRelief(
-        relief,
-        photo,
-        grain,
-        canvas.clientWidth / canvas.clientHeight,
-      )
+    if (grain) paintRelief(relief, photo, grain, anchor)
     else relief.drawImage(photo, 0, 0)
     ready = true
   }

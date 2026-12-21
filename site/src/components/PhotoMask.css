@@ -1,0 +1,38 @@
+@media (prefers-reduced-motion: no-preference) {
+  .application[data-shown] circle,
+  .process-step[data-photos] circle {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: fish-grow 2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
+  }
+  .application[data-shown] .application__photo,
+  .process-step[data-photos] img {
+    animation:
+      fish-unmask 2.75s step-end,
+      fish-fade 2s cubic-bezier(0.165, 0.84, 0.44, 1);
+  }
+}
+@keyframes fish-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes fish-grow {
+  from {
+    transform: scale(0);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes fish-unmask {
+  from {
+    mask: var(--reveal);
+  }
+  to {
+    mask: none;
+  }
+}

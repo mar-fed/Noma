@@ -5,11 +5,11 @@ async function decode(url: string) {
   return createImageBitmap(await response.blob())
 }
 
-self.onmessage = async ({ data: { src, grain, w, h, aspect } }) => {
+self.onmessage = async ({ data: { src, grain, w, h, anchor } }) => {
   try {
     const [photo, texture] = await Promise.all([decode(src), decode(grain)])
     const canvas = new OffscreenCanvas(w, h)
-    paintRelief(canvas.getContext('2d')!, photo, texture, aspect)
+    paintRelief(canvas.getContext('2d')!, photo, texture, anchor)
     const bitmap = canvas.transferToImageBitmap()
     self.postMessage(bitmap, { transfer: [bitmap] })
   } catch {

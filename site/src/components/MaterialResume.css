@@ -1,4 +1,4 @@
-.marmorino-resume {
+.material-resume {
   position: relative;
   display: grid;
   align-items: center;
@@ -8,12 +8,12 @@
   --compact: calc(var(--tablet) + var(--desktop));
 }
 
-.marmorino-resume[data-preload] {
+.material-resume[data-preload] {
   background-image:
     url('../assets/resume/base.webp'), url('../assets/preview/base.webp');
 }
 
-.marmorino-resume canvas {
+.material-resume canvas {
   width: 100%;
   height: 100%;
   position: absolute;
@@ -24,7 +24,7 @@
   overflow: hidden;
 }
 
-.marmorino-resume[data-shown] canvas {
+.material-resume[data-shown] canvas {
   opacity: 1;
 }
 
@@ -83,7 +83,7 @@
 }
 
 @media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem)) {
-  .marmorino-resume {
+  .material-resume {
     padding: calc(40 * var(--desktop));
   }
   .resume-copy {
@@ -116,7 +116,7 @@
   transform: translateY(100%);
 }
 
-.marmorino-resume[data-copy-shown] .resume-line > span {
+.material-resume[data-copy-shown] .resume-line > span {
   animation: resume-enter var(--entrance);
   animation-delay: var(--delay, 0ms);
 }

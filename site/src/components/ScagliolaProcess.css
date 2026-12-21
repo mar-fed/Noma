@@ -1,0 +1,132 @@
+.scagliola-process {
+  --edge: calc(16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop));
+  color: var(--color-ink);
+  overflow: clip;
+}
+
+/* На узких экранах при переходе по ссылке верхнее фото ниже меню. */
+@media (width < 60rem) {
+  .scagliola-process {
+    scroll-margin-top: 4.75rem;
+  }
+}
+
+/* При переходе от вертикальной раскладки к двум колонкам оставляем
+   зазор между строками и снимками. На опорных ширинах поправка нулевая. */
+@media (390px < width < 768px) {
+  .process-step--shape .process-text {
+    translate: max(0px, min(1.1 * (100vw - 390px), 62px - 116 * var(--tablet)))
+      0;
+  }
+  .process-step--polish img:first-of-type {
+    max-width: calc(
+      150px + 129 * var(--tablet) -
+        max(0px, min(0.6 * (100vw - 390px), 45px - 79 * var(--tablet)))
+    );
+  }
+}
+.process-step {
+  position: relative;
+}
+/* У финального фото одинаковые поля сверху и снизу на всех ширинах. */
+.process-midpoint {
+  position: absolute;
+  inset: 50% 0 auto;
+  pointer-events: none;
+}
+.process-step + .process-step {
+  margin-top: calc(20 * var(--tablet));
+}
+.process-step img {
+  position: absolute;
+  object-fit: cover;
+}
+.process-text {
+  position: absolute;
+  bottom: 0;
+  width: max-content;
+}
+.process-text h3 {
+  font-size: calc(
+    22 * var(--mobile) + 36 * var(--tablet) + 68 * var(--desktop)
+  );
+  font-weight: 400;
+  letter-spacing: calc(
+    -1 * var(--mobile) - 2 * var(--tablet) - 4 * var(--desktop)
+  );
+  line-height: calc(
+    21 * var(--mobile) + 36 * var(--tablet) + 66 * var(--desktop)
+  );
+}
+.process-text p {
+  margin-top: calc(
+    18 * var(--mobile) + 27 * var(--tablet) + 28 * var(--desktop)
+  );
+}
+.process-wide {
+  display: none;
+}
+@media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem)) {
+  .process-compact {
+    display: none;
+  }
+  .process-wide {
+    display: block;
+  }
+}
+.process-line,
+.process-line > span {
+  display: block;
+  white-space: nowrap;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .process-step:not([data-photos]) img {
+    opacity: 0;
+  }
+  .process-line {
+    clip-path: inset(-0.07em -0.14em -0.1em);
+  }
+  .process-text:not([data-text]) .process-line > span {
+    transform: translateY(120%);
+  }
+  .process-text[data-text]
+    :is(h3, p:not([data-finished]))
+    .process-line
+    > span {
+    animation: process-rise var(--entrance);
+  }
+}
+@keyframes process-rise {
+  from {
+    transform: translateY(120%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+/* Эти WebP встроены в CSS и видны только до загрузки основного снимка. */
+.process-step img:not([data-loaded]) {
+  background: center / cover no-repeat var(--preview);
+}
+.process-step--mix img:first-of-type {
+  --preview: url('../assets/scagliola-process/preview/mix.webp?inline');
+}
+.process-step--mix img:last-of-type {
+  --preview: url('../assets/scagliola-process/preview/pigment.webp?inline');
+}
+.process-step--shape img:first-of-type {
+  --preview: url('../assets/scagliola-process/preview/shape.webp?inline');
+}
+.process-step--shape img:last-of-type {
+  --preview: url('../assets/scagliola-process/preview/detail.webp?inline');
+}
+.process-step--polish img:first-of-type {
+  --preview: url('../assets/scagliola-process/preview/polish.webp?inline');
+}
+.process-step--polish img:last-of-type {
+  --preview: url('../assets/scagliola-process/preview/bear.webp?inline');
+}
+.process-step--interior img:first-of-type {
+  --preview: url('../assets/scagliola-process/preview/interior.webp?inline');
+}
