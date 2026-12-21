@@ -1,6 +1,20 @@
-import type { Ref } from 'react'
+import { useState, type Ref } from 'react'
 import Menu from './Menu'
 import './Hero.css'
+
+const fallback = '/video/Hero-compact.mp4'
+
+function selectHeroVideo() {
+  // Та же граница десктопного макета, что и в index.css.
+  const desktop = matchMedia(
+    '(width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem))',
+  )
+  if (desktop.matches) return '/video/Hero-desktop-14.mp4'
+  const av1 = document
+    .createElement('video')
+    .canPlayType('video/mp4; codecs="av01.0.08M.08"')
+  return av1 ? '/video/Hero-mobile-av1.mp4' : fallback
+}
 
 type HeroProps = {
   showMenu?: boolean
@@ -9,13 +23,17 @@ type HeroProps = {
 }
 
 export default function Hero({ videoRef, onEntered, showMenu }: HeroProps) {
+  // Выбираем один раз, чтобы поворот устройства не прерывал воспроизведение.
+  const [source, setSource] = useState(selectHeroVideo)
+
   return (
     <section id="hero" className="hero" aria-labelledby="hero-title">
       <video
         ref={videoRef}
         className="hero__video"
         poster="/video/Hero.jpg"
-        src="/video/Hero-compact.mp4"
+        src={source}
+        onError={() => setSource(fallback)}
         autoPlay
         muted
         loop
