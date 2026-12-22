@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import About from './components/About'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
+import LiquidMarble from './components/LiquidMarble'
 import MaterialResume from './components/MaterialResume'
 import MarmorinoStage from './components/MarmorinoStage'
 import PageBackground from './components/PageBackground'
@@ -84,7 +85,8 @@ function App({ replay = false }: { replay?: boolean }) {
     if (
       id !== 'scagliola' &&
       id !== 'about-scagliola' &&
-      id !== 'scagliola-resume'
+      id !== 'scagliola-resume' &&
+      id !== 'liquid-marble'
     )
       return
     const frame = requestAnimationFrame(() => {
@@ -132,6 +134,7 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <Scagliola />}
       {!replay && <ScagliolaProcess />}
       {!replay && <MaterialResume material="scagliola" />}
+      {!replay && <LiquidMarble />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

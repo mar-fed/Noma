@@ -1,0 +1,181 @@
+.liquid-marble {
+  position: relative;
+  height: 100svh;
+  overflow: clip;
+  display: grid;
+  align-items: center;
+  padding-inline: calc(
+    16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop)
+  );
+}
+
+.liquid-marble picture {
+  position: absolute;
+  inset: 0;
+}
+
+.liquid-marble img {
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+  transform: translateY(calc(var(--offset, 0) * 9.4%));
+  user-select: none;
+}
+
+.liquid-copy {
+  position: relative;
+  display: flex;
+  font-size: min(16px, 2.083333vw);
+  line-height: 1.3125;
+  letter-spacing: -0.0625em;
+  white-space: nowrap;
+  text-transform: uppercase;
+  --rise: 2.90625em;
+  /* Каждая группа занимает половину экрана, на телефоне — весь экран. */
+  --travel: 50vw;
+}
+.liquid-left,
+.liquid-right {
+  position: relative;
+  flex: 1;
+  height: 0;
+}
+.liquid-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+.liquid-row > :last-child {
+  text-align: right;
+}
+.liquid-left > *,
+.liquid-right > * {
+  position: absolute;
+  width: 100%;
+  top: var(--rise);
+  transform: translateY(-100%);
+  margin-top: 0.65625em;
+}
+.liquid-left .liquid-row,
+.liquid-right > span {
+  top: calc(-1 * var(--rise));
+  transform: none;
+  margin-top: -0.65625em;
+}
+.liquid-left .liquid-row {
+  align-items: flex-start;
+}
+.liquid-left h2 {
+  padding-left: 4.375em;
+  font: inherit;
+}
+.liquid-right > span {
+  text-align: right;
+  padding-right: 7.6875em;
+}
+
+@media (width < 36rem) {
+  .liquid-copy {
+    --travel: 100vw;
+    display: block;
+    font-size: calc(12 * var(--unit));
+    line-height: 1.166667;
+    letter-spacing: -0.083333em;
+  }
+  .liquid-left > *,
+  .liquid-right > * {
+    margin-top: 0;
+    transform: none;
+  }
+  .liquid-left .liquid-row {
+    top: -4.083333em;
+    margin-top: 0;
+  }
+  .liquid-left .liquid-row > :nth-child(2) {
+    padding-left: 5.25em;
+  }
+  .liquid-left h2 {
+    top: -0.583333em;
+    padding-left: 6.083333em;
+  }
+  .liquid-right > span {
+    top: 0.583333em;
+    margin-top: 0;
+    padding-right: 9.5em;
+  }
+  .liquid-right .liquid-row {
+    top: 0.583333em;
+  }
+  .liquid-right .liquid-row > :nth-child(2) {
+    padding-right: 3em;
+  }
+}
+
+@media (width >= 64rem) and (aspect-ratio > 6/5) and ((pointer: fine) or (pointer: none) or (width > 85.375rem)) {
+  .liquid-copy {
+    font-size: calc(24 * var(--desktop));
+    letter-spacing: calc(-1 * var(--desktop));
+    line-height: 1.125;
+  }
+  .liquid-left {
+    --rise: 3em;
+  }
+  .liquid-right {
+    --rise: 2.5em;
+  }
+  .liquid-left > *,
+  .liquid-right > * {
+    margin-top: 0.5625em;
+  }
+  .liquid-left .liquid-row,
+  .liquid-right > span {
+    margin-top: -0.5625em;
+  }
+  .liquid-left .liquid-row {
+    align-items: flex-end;
+  }
+  .liquid-left .liquid-row > :nth-child(2) {
+    padding-left: calc(61 * var(--desktop));
+  }
+  .liquid-left h2 {
+    padding-left: calc(210 * var(--desktop));
+  }
+  .liquid-right > span {
+    text-align: left;
+    padding: 0 0 0 calc(600 * var(--desktop));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .liquid-left {
+    --start-x: calc(-1 * var(--travel));
+  }
+  .liquid-right {
+    --start-x: var(--travel);
+  }
+
+  /* Одинаковый ритм с обеих сторон, от центра к краям. */
+  .liquid-left .liquid-row > :last-child,
+  .liquid-right .liquid-row > :first-child {
+    --duration: 1.8s;
+  }
+  .liquid-row > :nth-child(2) {
+    --duration: 2s;
+  }
+  .liquid-left h2,
+  .liquid-right > span {
+    --duration: 2.2s;
+  }
+  .liquid-left .liquid-row > :first-child,
+  .liquid-right .liquid-row > :last-child {
+    --duration: 2.4s;
+  }
+
+  .liquid-copy :is(span, h2) {
+    translate: var(--start-x) 0;
+    transition: translate var(--duration) cubic-bezier(0.3, 0, 0.35, 1);
+  }
+  .liquid-marble[data-entered] .liquid-copy :is(span, h2) {
+    translate: 0 0;
+  }
+}

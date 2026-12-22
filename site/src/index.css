@@ -82,6 +82,7 @@ video {
 .marmorino,
 .application,
 .material-resume,
+.liquid-marble,
 .scagliola-process,
 .scagliola {
   /* Веса макетов 390, 768 и 1920. На опорной ширине один вес равен 1px, остальные — нулю. */
@@ -101,6 +102,7 @@ video {
   .marmorino,
   .application,
   .material-resume,
+  .liquid-marble,
   .scagliola-process,
   .scagliola {
     --unit: calc(100vw / 1920);

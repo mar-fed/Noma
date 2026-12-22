@@ -74,7 +74,11 @@ body {
 /* При возврате продолжаем линии с той же фазы. */
 main[data-hero-covered] .page-background path,
 main:has(.marmorino-gallery[data-open]):not(
-    :has(.scagliola[data-visible], .scagliola-process[data-visible])
+    :has(
+      .scagliola[data-visible],
+      .scagliola-process[data-visible],
+      .liquid-marble[data-visible]
+    )
   )
   .page-background
   path,

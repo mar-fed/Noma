@@ -1,3 +1,4 @@
+import { bindSculpture } from './bindSculpture'
 import { useLayoutEffect, useRef } from 'react'
 import small from '../assets/scagliola-690.webp'
 import large from '../assets/scagliola-1150.webp'
@@ -49,28 +50,6 @@ export default function Scagliola() {
   useLayoutEffect(() => {
     const root = section.current!
     const title = root.querySelector('h2')!
-    const sculpture = root.querySelector('img')!
-    const reduced = matchMedia('(prefers-reduced-motion: reduce)')
-    let frame = 0
-    let visible = false
-    let full = false
-    let width = root.clientWidth
-    let alignFrame = 0
-
-    function update() {
-      frame = 0
-      const { top, height } = root.getBoundingClientRect()
-      const offset = reduced.matches
-        ? 0
-        : Math.max(-1, Math.min(1, top / height))
-      sculpture.style.setProperty('--offset', String(offset))
-    }
-
-    function schedule() {
-      if (!frame && !document.hidden && visible && !reduced.matches)
-        frame = requestAnimationFrame(update)
-    }
-
     // Ждём, пока вторая строка текущей раскладки целиком войдёт в экран.
     const reveal = new IntersectionObserver(
       (entries) => {
@@ -83,53 +62,9 @@ export default function Scagliola() {
     for (const row of title.querySelectorAll('.scagliola__line:nth-child(2)'))
       reveal.observe(row)
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        full = entry.intersectionRatio >= 0.995
-        visible = entry.isIntersecting
-        root.toggleAttribute('data-visible', visible)
-        if (visible) schedule()
-      },
-      { threshold: [0, 0.995] },
-    )
-    observer.observe(root)
-
-    // В WebKit после поворота меняется высота предыдущих секций.
-    // Сохраняем только полностью открытый блок, пока нет нового жеста.
-    function cancelAlign() {
-      cancelAnimationFrame(alignFrame)
-    }
-    const size = new ResizeObserver(() => {
-      if (
-        full &&
-        width !== root.clientWidth &&
-        matchMedia('(pointer: coarse)').matches
-      ) {
-        cancelAlign()
-        alignFrame = requestAnimationFrame(() => {
-          alignFrame = requestAnimationFrame(() => {
-            root.scrollIntoView({ behavior: 'instant', block: 'start' })
-          })
-        })
-      }
-      width = root.clientWidth
-      schedule()
-    })
-    size.observe(root)
-    const controller = new AbortController()
-    const { signal } = controller
-    window.addEventListener('scroll', schedule, { passive: true, signal })
-    window.addEventListener('touchmove', cancelAlign, { passive: true, signal })
-    window.addEventListener('wheel', cancelAlign, { passive: true, signal })
-    window.addEventListener('keydown', cancelAlign, { signal })
-    document.addEventListener('visibilitychange', schedule, { signal })
-    reduced.addEventListener('change', update, { signal })
+    const stop = bindSculpture(root)
     return () => {
-      controller.abort()
-      cancelAnimationFrame(frame)
-      cancelAlign()
-      size.disconnect()
-      observer.disconnect()
+      stop()
       reveal.disconnect()
     }
   }, [])
