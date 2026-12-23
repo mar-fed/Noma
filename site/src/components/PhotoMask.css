@@ -1,12 +1,14 @@
 @media (prefers-reduced-motion: no-preference) {
   .application[data-shown] circle,
-  .process-step[data-photos] circle {
+  .process-step[data-photos] circle,
+  .liquid-window[data-photo='opening'] circle {
     transform-box: fill-box;
     transform-origin: center;
     animation: fish-grow 2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
   }
   .application[data-shown] .application__photo,
-  .process-step[data-photos] img {
+  .process-step[data-photos] img,
+  .liquid-window[data-photo='opening'] .liquid-strip img:first-child {
     animation:
       fish-unmask 2.75s step-end,
       fish-fade 2s cubic-bezier(0.165, 0.84, 0.44, 1);

@@ -17,10 +17,15 @@ type Section = (typeof sections)[number]
 
 function currentSection() {
   const middle = window.innerHeight / 2
-  for (const id of ['about-scagliola', 'scagliola-resume']) {
+  for (const [id, material] of [
+    ['about-scagliola', 'scagliola'],
+    ['scagliola-resume', 'scagliola'],
+    ['liquid-marble-mask', 'liquid-marble'],
+    ['liquid-marble-resume', 'liquid-marble'],
+  ]) {
     const process = document.getElementById(id)?.getBoundingClientRect()
     if (process && process.top <= middle && process.bottom > middle)
-      return sections.find((section) => section.id === 'scagliola')!
+      return sections.find((section) => section.id === material)!
   }
   return (
     sections.find(({ id }) => {

@@ -3,6 +3,7 @@ import About from './components/About'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
 import LiquidMarble from './components/LiquidMarble'
+import LiquidScenes from './components/LiquidScenes'
 import MaterialResume from './components/MaterialResume'
 import MarmorinoStage from './components/MarmorinoStage'
 import PageBackground from './components/PageBackground'
@@ -86,7 +87,8 @@ function App({ replay = false }: { replay?: boolean }) {
       id !== 'scagliola' &&
       id !== 'about-scagliola' &&
       id !== 'scagliola-resume' &&
-      id !== 'liquid-marble'
+      id !== 'liquid-marble' &&
+      id !== 'liquid-marble-resume'
     )
       return
     const frame = requestAnimationFrame(() => {
@@ -135,6 +137,8 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <ScagliolaProcess />}
       {!replay && <MaterialResume material="scagliola" />}
       {!replay && <LiquidMarble />}
+      {!replay && <LiquidScenes />}
+      {!replay && <MaterialResume material="liquid-marble" />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

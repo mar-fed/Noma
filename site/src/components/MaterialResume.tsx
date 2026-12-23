@@ -3,6 +3,8 @@ import relief from '../assets/resume/relief.webp'
 import mobileRelief from '../assets/resume/relief-mobile.webp'
 import scagliola from '../assets/resume/scagliola-desktop.webp'
 import scagliolaMobile from '../assets/resume/scagliola-mobile.webp'
+import liquidMarble from '../assets/resume/liquid-marble-desktop.webp'
+import liquidMarbleMobile from '../assets/resume/liquid-marble-mobile.webp'
 import grain from '../assets/resume/grain.webp'
 import { bindRelief } from './resumeMotion'
 import './MaterialResume.css'
@@ -24,6 +26,20 @@ const materials = {
     sources: {
       relief: scagliola,
       mobileRelief: scagliolaMobile,
+      grain,
+      tabletAnchor: 0.5,
+    },
+  },
+  'liquid-marble': {
+    title: 'Liquid Marble',
+    lines: [
+      'A new material where movement takes',
+      'shape and every pattern is unique.',
+    ],
+    number: '03',
+    sources: {
+      relief: liquidMarble,
+      mobileRelief: liquidMarbleMobile,
       grain,
       tabletAnchor: 0.5,
     },

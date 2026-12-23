@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Liquid Marble · Сравнение прокрутки</title>
+    <style>
+      #compare {
+        position: fixed;
+        z-index: 10;
+        top: max(12px, env(safe-area-inset-top));
+        left: 50%;
+        transform: translateX(-50%);
+        display: flex;
+        padding: 4px;
+        gap: 3px;
+        background: #f0ece7;
+        border: 1px solid #1c1c1c26;
+        border-radius: 30px;
+        font: 13px/1.2 system-ui, sans-serif;
+        white-space: nowrap;
+      }
+      #compare button {
+        cursor: pointer;
+        border-radius: 24px;
+        padding: 10px 13px;
+      }
+      #compare button[aria-pressed="true"] {
+        background: #1c1c1c;
+        color: white;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/compare.tsx"></script>
+  </body>
+</html>

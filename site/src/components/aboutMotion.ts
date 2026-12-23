@@ -1,6 +1,6 @@
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 // Плавно набираем и сбрасываем скорость, середину проходим равномерно.
-function horizontalProgress(x: number) {
+export function horizontalProgress(x: number) {
   const t = clamp(x)
   const ramp = 0.32
   const edge = Math.min(t, 1 - t)
@@ -13,7 +13,7 @@ function horizontalProgress(x: number) {
 
 // У краёв даём тексту время разойтись и собраться, не задевая вазу.
 // В середине один пиксель прокрутки по-прежнему даёт пиксель подъёма.
-function verticalLift(distance: number, travel: number, lead: number) {
+export function verticalLift(distance: number, travel: number, lead: number) {
   if (!lead) return 0
   const remaining = travel - distance
   if (distance < 2 * lead) return distance ** 2 / (4 * lead)
@@ -23,7 +23,7 @@ function verticalLift(distance: number, travel: number, lead: number) {
 }
 
 // Инерция и общий предел для подъёма текста и движения обеих половин.
-function advanceAbout(
+export function advanceAbout(
   current: number,
   target: number,
   height: number,

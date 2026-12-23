@@ -135,3 +135,8 @@
     animation: none !important;
   }
 }
+
+/* Цифры 03 шире колонки. Оставляем запас справа при раскрытии строки. */
+.liquid-marble-resume .resume-copy > .resume-line:last-child {
+  clip-path: inset(-0.1em -0.3em -0.1em -0.12em);
+}
