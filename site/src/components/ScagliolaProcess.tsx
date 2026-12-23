@@ -268,7 +268,7 @@ export default function ScagliolaProcess() {
         // с заголовком, подставляя лёгкие версии до события load.
         for (const image of step.querySelectorAll('img'))
           image.loading = 'eager'
-        step.setAttribute('data-photos', '')
+        step.setAttribute('data-photos', 'opening')
       }
     })
     // У пар отслеживаем заголовок, у финального фото — середину.
@@ -296,6 +296,13 @@ export default function ScagliolaProcess() {
           <div
             className={'process-step process-step--' + step.name}
             key={id}
+            onAnimationEnd={(event) => {
+              if (
+                event.animationName === 'fish-grow' &&
+                (event.target as Element).matches('circle:last-child')
+              )
+                event.currentTarget.dataset.photos = 'shown'
+            }}
             style={{ height: step.height }}
           >
             {step.photos.map((photo, i) => (

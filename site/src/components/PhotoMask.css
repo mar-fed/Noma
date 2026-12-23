@@ -1,16 +1,33 @@
 @media (prefers-reduced-motion: no-preference) {
+  /* Рамка замаскирована до показа. При старте не переключаем
+     mask-image в том же кадре, в котором проявляется снимок. */
+  .process-step:not([data-photos='shown']) img,
+  .liquid-window:not([data-photo='shown']) .liquid-strip img:first-child {
+    mask: var(--reveal);
+    opacity: 0;
+  }
+  .process-step:not([data-photos]) img,
+  .liquid-window:not([data-photo]) .liquid-strip img:first-child {
+    visibility: hidden;
+  }
+  .process-step:not([data-photos]) circle,
+  .liquid-window:not([data-photo]) circle {
+    transform: scale(0);
+  }
+  .process-step[data-photos='opening'] img,
+  .liquid-window[data-photo='opening'] .liquid-strip img:first-child {
+    animation: fish-fade 2s cubic-bezier(0.165, 0.84, 0.44, 1) both;
+  }
   .depth-gallery[data-photo='opening'] circle,
   .application[data-shown] circle,
-  .process-step[data-photos] circle,
+  .process-step[data-photos='opening'] circle,
   .liquid-window[data-photo='opening'] circle {
     transform-box: fill-box;
     transform-origin: center;
     animation: fish-grow 2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
   }
   .depth-gallery[data-photo='opening'] .depth-slide:first-of-type .depth-photo,
-  .application[data-shown] .application__photo,
-  .process-step[data-photos] img,
-  .liquid-window[data-photo='opening'] .liquid-strip img:first-child {
+  .application[data-shown] .application__photo {
     animation:
       fish-unmask 2.75s step-end,
       fish-fade 2s cubic-bezier(0.165, 0.84, 0.44, 1);

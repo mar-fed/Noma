@@ -145,8 +145,8 @@ main:has(> .liquid-scenes:last-child)::after {
   }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .liquid-window:not([data-photo]) .liquid-strip img:first-child {
-    opacity: 0;
+  .liquid-strip:not([data-shifted]) img:nth-child(2) {
+    visibility: hidden;
   }
   .liquid-caption:not([data-revealed]) .liquid-mask > span {
     translate: 0 125%;

@@ -80,9 +80,6 @@
   white-space: nowrap;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .process-step:not([data-photos]) img {
-    opacity: 0;
-  }
   .process-line {
     clip-path: inset(-0.07em -0.14em -0.1em);
   }
@@ -105,8 +102,8 @@
   }
 }
 
-/* Эти WebP встроены в CSS и видны только до загрузки основного снимка. */
-.process-step img:not([data-loaded]) {
+/* Подложка остаётся за непрозрачным фото и во время асинхронного декодирования. */
+.process-step img {
   background: center / cover no-repeat var(--preview);
 }
 .process-step--mix img:first-of-type {

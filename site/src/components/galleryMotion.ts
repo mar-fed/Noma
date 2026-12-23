@@ -195,19 +195,38 @@ export function bindDepthGallery(root: HTMLElement) {
   const observer = new ResizeObserver(measure)
   observer.observe(pin)
   slides.forEach((s) => observer.observe(s.frame))
+  // На телефоне готовим Three.js в паузе между жестами, до Resume.
+  // При прямом переходе по ссылке стартуем сразу.
+  const touch = matchMedia('(pointer: coarse)')
+  let warmTimer = 0
+  function warm() {
+    clearTimeout(warmTimer)
+    window.removeEventListener('scroll', deferWarm)
+    if (nearby || signal.aborted) return
+    nearby = true
+    void prepare()
+    for (const img of root.querySelectorAll('img')) img.loading = 'eager'
+  }
+  function deferWarm() {
+    clearTimeout(warmTimer)
+    warmTimer = window.setTimeout(warm, 160)
+  }
   const near = new IntersectionObserver(
     ([entry]) => {
       if (!entry.isIntersecting) return
-      nearby = true
-      void prepare()
       near.disconnect()
-      for (const img of root.querySelectorAll('img')) img.loading = 'eager'
+      if (!touch.matches || visible) warm()
+      else {
+        window.addEventListener('scroll', deferWarm, passive)
+        deferWarm()
+      }
     },
-    { rootMargin: '150% 0px' },
+    { rootMargin: touch.matches ? '450% 0px' : '150% 0px' },
   )
   near.observe(root)
   const visibility = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting
+    if (visible && !nearby) warm()
     if (!visible) {
       if (!alignFrame && pin.clientWidth === Math.round(width))
         savedDistance = undefined
@@ -309,6 +328,7 @@ export function bindDepthGallery(root: HTMLElement) {
   return () => {
     cancelAlign()
     controller.abort()
+    clearTimeout(warmTimer)
     slides.forEach((s) => clearTimeout(s.reset))
     scene?.dispose()
     observer.disconnect()

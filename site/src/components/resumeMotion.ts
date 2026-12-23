@@ -1,4 +1,16 @@
+import base from '../assets/resume/base.webp'
 import { createPasses } from './resumePasses'
+
+// Один общий фон для трёх секций. Оставляем ссылку на декодированное
+// изображение, чтобы WebKit не начинал с 4K WebP в первом видимом кадре.
+let background: HTMLImageElement | undefined
+function prepareBackground() {
+  if (!background) {
+    background = new Image()
+    background.src = base
+  }
+  void background.decode().catch(() => {})
+}
 
 type Sources = {
   relief: string
@@ -151,6 +163,7 @@ export function bindRelief(root: HTMLElement, sources: Sources) {
     ([entry]) => {
       if (!entry.isIntersecting) return
       preload.disconnect()
+      prepareBackground()
       root.setAttribute('data-preload', '')
       resize()
     },

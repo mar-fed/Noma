@@ -9,6 +9,12 @@ export function watchTitles(
   gallery: HTMLElement,
   showDuration?: (ms: number) => void,
 ) {
+  // Скорость камеры при свайпе не должна срезать выезд строк на телефоне.
+  const phone = matchMedia(
+    '(pointer: coarse) and (max-width: 47.999rem), (pointer: coarse) and (max-height: 30rem)',
+  )
+  const timing = (speed: number) =>
+    Math.max(phone.matches ? 1100 : 0, durationFor(speed))
   let y = scrollY,
     time = performance.now(),
     speed = 0
@@ -33,7 +39,7 @@ export function watchTitles(
     y = scrollY
     // Уже начатый выезд можно ускорить, но не затягивать при остановке.
     running = running.filter((a) => a.playState === 'running')
-    const ms = durationFor(speed)
+    const ms = timing(speed)
     if (running.length && ms < duration) accelerate(ms)
   }
   function sync() {
@@ -47,7 +53,7 @@ export function watchTitles(
           a.animationName === 'depth-rise' &&
           a.playState !== 'finished',
       )
-    accelerate(durationFor(performance.now() - time < 100 ? speed : 0))
+    accelerate(timing(performance.now() - time < 100 ? speed : 0))
   }
   const observer = new MutationObserver(sync)
   observer.observe(gallery, {

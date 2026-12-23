@@ -45,6 +45,9 @@ export function bindAboutMotion(section: HTMLElement) {
   const vase = scene.querySelector<HTMLImageElement>('.about__vase')!
   const title = scene.querySelector<HTMLElement>('h2')!
   const mobile = scene.querySelector<HTMLElement>('.about__copy--mobile')!
+  const copy = scene.querySelector<HTMLElement>('.about__copy--split')!
+  let paragraph = mobile
+  let vaseHeight = 0
   const lines = [title, ...scene.querySelectorAll<HTMLElement>('.about__row')]
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let frame = 0
@@ -72,12 +75,12 @@ export function bindAboutMotion(section: HTMLElement) {
     }
     const dt = previousTime ? time - previousTime : 16
     previousTime = time
-    position = outside
-      ? target
-      : advanceAbout(position, target, vase.offsetHeight, dt)
+    position = outside ? target : advanceAbout(position, target, vaseHeight, dt)
     if (position !== target) schedule()
     const lift = verticalLift(position, travel, lead)
-    scene.style.setProperty('--lift', -lift + 'px')
+    // Не инвалидируем наследуемые стили всех строк на каждом кадре.
+    title.style.transform =
+      paragraph.style.transform = `translate3d(0,${-lift}px,0)`
     for (const move of draw) move(position)
     if (!frame) previousTime = 0
   }
@@ -87,7 +90,8 @@ export function bindAboutMotion(section: HTMLElement) {
   }
 
   function measure() {
-    scene.style.removeProperty('--lift')
+    title.style.removeProperty('transform')
+    paragraph.style.removeProperty('transform')
     for (const line of lines) {
       for (const child of line.children)
         (child as HTMLElement).style.removeProperty('transform')
@@ -97,6 +101,8 @@ export function bindAboutMotion(section: HTMLElement) {
     const heading = title.getBoundingClientRect()
     titleTop = heading.top - bounds.top
     const phone = mobile.offsetHeight > 0
+    paragraph = phone ? mobile : copy
+    vaseHeight = image.height
     const visible = phone ? [title] : lines
     const last = phone ? mobile : lines[lines.length - 1]
     const gap = image.height * 0.034
@@ -131,10 +137,13 @@ export function bindAboutMotion(section: HTMLElement) {
       const closeAt = phone
         ? lead + a.bottom - image.top - image.height * 0.05 - spread / 2
         : travel - exitDelay - spread
+      let lastAmount = -1
       return (distance: number) => {
         const entry = horizontalProgress((distance - entryDelay) / spread)
         const exit = horizontalProgress((closeAt + spread - distance) / spread)
         const amount = entry * exit
+        if (lastAmount === amount) return
+        lastAmount = amount
         const size = 1 - amount * (1 - scale)
         left.style.transform = `translateX(${dxLeft * amount}px) scale(${size})`
         right.style.transform = `translateX(${dxRight * amount}px) scale(${size})`

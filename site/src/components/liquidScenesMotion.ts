@@ -189,6 +189,9 @@ export function bindLiquidScenes(root: HTMLElement) {
     }
     let slides = 0
     for (const paint of draw) slides += paint(position, top)
+    // На дробной координате окна WebKit показывает край второго снимка
+    // до начала движения ленты, даже пока первая маска закрыта.
+    strip.toggleAttribute('data-shifted', slides > 0)
     const transform = 'translateY(' + -100 * slides + '%)'
     if (strip.style.transform !== transform) strip.style.transform = transform
   }
@@ -241,7 +244,10 @@ export function bindLiquidScenes(root: HTMLElement) {
       const gap = rect.top - image.bottom
       const { lead, lift, travel } = scenePath(height, gap, rect.height)
       const start = total + (index ? height : 0)
-      const end = start + travel
+      // На телефоне растягиваем только расхождение и схождение заголовка.
+      // Смена фотографий сохраняет исходную дистанцию в одну высоту кадра.
+      const extra = !direct && touch.matches && width < 768 ? spread * 0.8 : 0
+      const end = start + travel + 2 * extra
       if (index) stops.push(start)
       stops.push(end)
       total = end
@@ -250,6 +256,12 @@ export function bindLiquidScenes(root: HTMLElement) {
         ...caption.querySelectorAll<HTMLElement>('.liquid-wide > span'),
       ]
       const split = rows[0].offsetWidth > 0
+      const closeStart =
+        lead +
+        heading.getBoundingClientRect().bottom -
+        image.top -
+        height * 0.05 -
+        spread / 2
       const lines = split ? [heading, ...rows] : [heading]
       const moves = lines.map((line) => {
         const [left, right] = line.querySelectorAll<HTMLElement>('.liquid-mask')
@@ -267,7 +279,7 @@ export function bindLiquidScenes(root: HTMLElement) {
             spread -
             (rect.bottom - a.bottom) * 0.65 -
             (line === heading ? height * 0.06 : 0)
-          : lead + a.bottom - image.top - height * 0.05 - spread / 2
+          : closeStart
         const before = index ? height * 0.14 : 0
         const after = index < captions.length - 1 ? height * 0.14 : 0
         return (d: number) => {
@@ -289,7 +301,16 @@ export function bindLiquidScenes(root: HTMLElement) {
       const leave = initial + rect.height - lift + 1
       let lastOffset = NaN
       return (distance: number, top: number) => {
-        const d = clamp(distance - start, travel)
+        const local = distance - start
+        const d = extra
+          ? clamp(
+              local -
+                extra *
+                  (clamp(local / (spread + extra), 1) +
+                    clamp((local - closeStart - extra) / (spread + extra), 1)),
+              travel,
+            )
+          : clamp(local, travel)
         // Фото и подписи разгоняются от нуля и плавно останавливаются вместе.
         const incoming = index
           ? photoProgress(1 + (distance - start) / height)
@@ -385,10 +406,14 @@ export function bindLiquidScenes(root: HTMLElement) {
   visibility.observe(root)
 
   first.addEventListener('load', openPhoto, { signal: input.signal })
-  first.addEventListener(
+  mask.addEventListener(
     'animationend',
     (event) => {
-      if (event.animationName === 'fish-unmask') mask.dataset.photo = 'shown'
+      if (
+        event.animationName === 'fish-grow' &&
+        (event.target as Element).matches('circle:last-child')
+      )
+        mask.dataset.photo = 'shown'
     },
     { signal: input.signal },
   )
@@ -414,9 +439,7 @@ export function bindLiquidScenes(root: HTMLElement) {
   function setDirect(value: boolean) {
     if (direct === value) return
     direct = value
-    if (reduced.matches) return
-    cancelAnimationFrame(frame)
-    update()
+    if (!reduced.matches) measure()
   }
   return { destroy, setDirect }
 }

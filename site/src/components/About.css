@@ -113,11 +113,6 @@
   z-index: 1;
 }
 
-.about__title,
-.about__copy {
-  transform: translateY(var(--lift, 0px));
-}
-
 .about__mask {
   display: block;
   white-space: pre;
@@ -182,5 +177,6 @@
 }
 
 .about__vase:not([data-loaded]) {
-  background: center / 100% 100% no-repeat url('../assets/preview/about-vase.webp');
+  background: center / 100% 100% no-repeat
+    url('../assets/preview/about-vase.webp');
 }
