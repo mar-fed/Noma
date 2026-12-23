@@ -1,0 +1,48 @@
+body {
+  background: #0b0b0d;
+}
+main:has(> .depth-gallery:last-child)::after {
+  display: none;
+}
+.gallery-test-controls {
+  position: fixed;
+  z-index: 10;
+  top: max(12px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  padding: 4px;
+  gap: 2px;
+  background: #f0ece7;
+  color: #1c1c1c;
+  border-radius: 24px;
+  font:
+    clamp(11px, 3vw, 13px)/1.2 system-ui,
+    sans-serif;
+  white-space: nowrap;
+}
+.gallery-test-controls button {
+  cursor: pointer;
+  border-radius: 20px;
+  padding: 10px clamp(8px, 2.6vw, 14px);
+}
+.gallery-test-controls button[aria-pressed='true'] {
+  background: #1c1c1c;
+  color: white;
+}
+.gallery-test-controls span {
+  font-variant-numeric: tabular-nums;
+  padding: 0 8px;
+}
+.gallery-test-controls button:last-child {
+  font-size: 18px;
+  line-height: 1;
+  padding: 8px 11px;
+  background: #e1dbd4;
+}
+@media (prefers-reduced-motion: reduce) {
+  .gallery-test-controls {
+    display: none;
+  }
+}

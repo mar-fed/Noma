@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import About from './components/About'
+import Gallery from './components/Gallery'
 import Hero from './components/Hero'
 import Intro from './components/Intro'
 import LiquidMarble from './components/LiquidMarble'
@@ -88,7 +89,8 @@ function App({ replay = false }: { replay?: boolean }) {
       id !== 'about-scagliola' &&
       id !== 'scagliola-resume' &&
       id !== 'liquid-marble' &&
-      id !== 'liquid-marble-resume'
+      id !== 'liquid-marble-resume' &&
+      id !== 'gallery'
     )
       return
     const frame = requestAnimationFrame(() => {
@@ -139,6 +141,7 @@ function App({ replay = false }: { replay?: boolean }) {
       {!replay && <LiquidMarble />}
       {!replay && <LiquidScenes />}
       {!replay && <MaterialResume material="liquid-marble" />}
+      {!replay && <Gallery />}
       {(phase === 'loading' || phase === 'opening') && (
         <Preloader progress={progress} onOpened={() => setPhase('entering')} />
       )}

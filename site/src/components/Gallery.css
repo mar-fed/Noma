@@ -1,0 +1,271 @@
+.depth-gallery {
+  position: relative;
+  --travel: 0px;
+}
+.depth-gallery::after {
+  content: '';
+  display: block;
+  height: var(--travel);
+}
+.depth-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: clip;
+  isolation: isolate;
+  color: white;
+  background: #0b0b0d;
+}
+/* Пока Gallery последняя, оставляем место для проверки выхода. */
+main:has(> .depth-gallery:last-child)::after {
+  content: '';
+  display: block;
+  height: 100svh;
+}
+.depth-pin svg {
+  position: absolute;
+}
+.depth-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  white-space: nowrap;
+  --u: calc(100vw / 1920);
+  padding: calc(40 * var(--u));
+  gap: calc(303 * var(--u));
+  --title: calc(68 * var(--u));
+  --width: min(calc(666 * var(--u)), 75svh);
+  --text: max(16px, calc(16 * var(--u)));
+  --details: max(240px, calc(240 * var(--u)));
+}
+.depth-slide:nth-of-type(even) {
+  flex-direction: row-reverse;
+}
+.depth-backdrop,
+.depth-backdrop img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.depth-backdrop {
+  z-index: -1;
+  opacity: 0;
+  background: #0b0b0d;
+}
+.depth-slide:first-of-type .depth-backdrop {
+  opacity: 1;
+}
+.depth-work {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: calc(68 * var(--u));
+}
+.depth-slide:nth-of-type(even) .depth-work {
+  flex-direction: row-reverse;
+}
+.depth-frame {
+  width: var(--width);
+  aspect-ratio: 666/826;
+  flex: none;
+  opacity: 0;
+  z-index: 1;
+}
+.depth-slide:first-of-type .depth-frame {
+  opacity: 1;
+}
+.depth-photo {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  --reveal: url(#gallery-first-reveal);
+}
+.depth-gallery:not([data-photo]) .depth-slide:first-of-type .depth-photo {
+  visibility: hidden;
+}
+.depth-slide h3,
+.depth-slide dl {
+  position: relative;
+  z-index: 2;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.depth-slide[data-active] :is(h3, dl) {
+  opacity: 1;
+}
+.depth-slide:not([data-active]) {
+  pointer-events: none;
+}
+.depth-slide h3 {
+  text-align: center;
+  font-size: var(--title);
+  line-height: 0.97;
+  letter-spacing: calc(-4 * var(--u));
+  height: calc(74 * var(--u));
+  flex: none;
+}
+.depth-slide:nth-of-type(even) h3 {
+  text-align: left;
+}
+.depth-slide dl {
+  width: var(--details);
+  flex: none;
+  margin-top: calc(30 * var(--u));
+  font-size: var(--text);
+  letter-spacing: -0.6px;
+  line-height: 1.1;
+  display: grid;
+  gap: calc(10 * var(--u));
+}
+.depth-slide dl div {
+  display: grid;
+  grid-template-columns: 54.1667% 1fr;
+}
+.depth-slide dt {
+  opacity: 0.9;
+}
+.depth-slide dd {
+  opacity: 0.5;
+}
+.depth-slide :is(h3, dt, dd) {
+  clip-path: inset(-0.1em -0.16em);
+}
+.depth-slide span {
+  display: block;
+}
+.depth-slide[data-entered] span {
+  animation: depth-rise var(--entrance);
+  animation-delay: var(--delay, 0ms);
+  animation-play-state: paused;
+}
+.depth-slide[data-active] span {
+  animation-play-state: running;
+}
+.depth-slide dl div:nth-child(1) {
+  --delay: 70ms;
+}
+.depth-slide dl div:nth-child(2) {
+  --delay: 140ms;
+}
+.depth-slide dl div:nth-child(3) {
+  --delay: 210ms;
+}
+@keyframes depth-rise {
+  from {
+    transform: translateY(120%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@media (aspect-ratio <= 6/5),
+  (pointer: coarse) and (width <= 85.375rem),
+  (width < 64rem) {
+  .depth-slide {
+    --u: min(calc(100vw / 768), calc(100svh / 770));
+    --title: calc(70 * var(--u));
+    --width: calc(365 * var(--u));
+    --details: calc(240 * var(--u));
+    --text: calc(16 * var(--u));
+    padding: calc(20 * var(--u));
+    gap: calc(80 * var(--u));
+    justify-content: flex-start;
+  }
+  .depth-slide:nth-of-type(even) {
+    justify-content: flex-end;
+  }
+  .depth-slide .depth-work,
+  .depth-slide:nth-of-type(even) .depth-work {
+    flex-direction: column;
+    gap: calc(40 * var(--u));
+    align-items: flex-start;
+  }
+  .depth-slide h3 {
+    width: auto !important;
+    line-height: 1.1;
+    text-align: left;
+  }
+  .depth-slide h3 span {
+    margin-top: calc(-8 * var(--u));
+  }
+}
+@media (width < 48rem) and (orientation: portrait) {
+  .depth-slide,
+  .depth-slide:nth-of-type(even) {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    --u: min(calc(100vw / 390), calc(100svh / 690));
+    --title: calc(50 * var(--u));
+    --width: calc(246 * var(--u));
+    --text: max(12px, calc(12 * var(--u)));
+    padding: calc(16 * var(--u));
+    gap: calc(40 * var(--u));
+  }
+  /* Сама колонка остаётся справа, все три элемента начинаются от левого края фото. */
+  .depth-slide:nth-of-type(even) {
+    padding-inline-start: calc(100% - var(--width) - 16 * var(--u));
+  }
+  .depth-slide h3 {
+    height: calc(57 * var(--u));
+  }
+  .depth-slide h3 span {
+    margin-top: 0;
+  }
+  .depth-slide dl {
+    margin: 0;
+  }
+}
+@media (orientation: landscape) and (height < 38rem) {
+  .depth-slide,
+  .depth-slide:nth-of-type(even) {
+    --u: min(calc(100vw / 768), calc((100svh - 70px) / 600));
+    --details: 210px;
+    --text: 12px;
+    padding-top: 70px;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .depth-gallery::after {
+    display: none;
+  }
+  .depth-pin {
+    position: relative;
+    height: auto;
+  }
+  .depth-slide {
+    position: relative;
+    height: 100svh;
+    isolation: isolate;
+  }
+  .depth-slide :is(h3, dl, .depth-frame, .depth-backdrop) {
+    opacity: 1;
+  }
+  .depth-gallery .depth-slide:first-of-type .depth-photo {
+    visibility: visible;
+  }
+  .depth-slide span {
+    animation: none;
+  }
+}
+
+.depth-pin canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  visibility: hidden;
+  z-index: 1;
+}
+.depth-gallery[data-webgl] canvas {
+  visibility: visible;
+}
+.depth-gallery[data-webgl] :is(.depth-frame, .depth-backdrop) {
+  visibility: hidden;
+}

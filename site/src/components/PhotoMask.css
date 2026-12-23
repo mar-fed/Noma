@@ -1,4 +1,5 @@
 @media (prefers-reduced-motion: no-preference) {
+  .depth-gallery[data-photo='opening'] circle,
   .application[data-shown] circle,
   .process-step[data-photos] circle,
   .liquid-window[data-photo='opening'] circle {
@@ -6,6 +7,7 @@
     transform-origin: center;
     animation: fish-grow 2s cubic-bezier(0.165, 0.84, 0.44, 1) backwards;
   }
+  .depth-gallery[data-photo='opening'] .depth-slide:first-of-type .depth-photo,
   .application[data-shown] .application__photo,
   .process-step[data-photos] img,
   .liquid-window[data-photo='opening'] .liquid-strip img:first-child {
