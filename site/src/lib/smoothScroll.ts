@@ -6,6 +6,7 @@ export const scrollDefaults = { lerp: 0.07, wheelMultiplier: 1 }
 export function bindSmoothScroll(settings = scrollDefaults) {
   const root = document.documentElement
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const touch = matchMedia('(pointer: coarse)')
   let lenis: Lenis | undefined
 
   function syncMenu() {
@@ -16,7 +17,8 @@ export function bindSmoothScroll(settings = scrollDefaults) {
   function syncMotion() {
     lenis?.destroy()
     lenis = undefined
-    if (reduced.matches) return
+    // Даже при syncTouch: false Lenis ставит блокирующий touchmove на окно.
+    if (reduced.matches || touch.matches) return
 
     lenis = new Lenis({
       autoRaf: true,
@@ -33,12 +35,14 @@ export function bindSmoothScroll(settings = scrollDefaults) {
 
   const observer = new MutationObserver(syncMenu)
   observer.observe(root, { attributes: true, attributeFilter: ['style'] })
+  touch.addEventListener('change', syncMotion)
   reduced.addEventListener('change', syncMotion)
   document.addEventListener('visibilitychange', syncMenu)
   syncMotion()
   return () => {
     observer.disconnect()
     document.removeEventListener('visibilitychange', syncMenu)
+    touch.removeEventListener('change', syncMotion)
     reduced.removeEventListener('change', syncMotion)
     lenis?.destroy()
   }

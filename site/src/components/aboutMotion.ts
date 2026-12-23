@@ -1,3 +1,5 @@
+import { nearbyScroll } from '../lib/nearbyScroll'
+
 const clamp = (x: number) => Math.max(0, Math.min(1, x))
 // Плавно набираем и сбрасываем скорость, середину проходим равномерно.
 export function horizontalProgress(x: number) {
@@ -56,20 +58,23 @@ export function bindAboutMotion(section: HTMLElement) {
   function update(time: number) {
     const scheduled = frame !== 0
     frame = 0
-    const top = section.getBoundingClientRect().top
+    const { top, bottom } = section.getBoundingClientRect()
     if (reduced.matches || top + titleTop <= window.innerHeight) {
       if (!section.hasAttribute('data-revealed'))
         section.setAttribute('data-revealed', '')
     }
 
     const target = Math.min(travel, Math.max(0, -top))
+    const outside = top >= innerHeight || bottom <= 0
     if (scheduled && target === position) {
       previousTime = 0
       return
     }
     const dt = previousTime ? time - previousTime : 16
     previousTime = time
-    position = advanceAbout(position, target, vase.offsetHeight, dt)
+    position = outside
+      ? target
+      : advanceAbout(position, target, vase.offsetHeight, dt)
     if (position !== target) schedule()
     const lift = verticalLift(position, travel, lead)
     scene.style.setProperty('--lift', -lift + 'px')
@@ -158,14 +163,14 @@ export function bindAboutMotion(section: HTMLElement) {
   })
   for (const element of [scene, vase, title, mobile, ...lines.slice(1)])
     observer.observe(element)
-  window.addEventListener('scroll', schedule, { passive: true })
+  const stopScroll = nearbyScroll(section, schedule)
   reduced.addEventListener('change', measure)
   measure()
   return () => {
     cancelAnimationFrame(frame)
     observer.disconnect()
     cancelAnimationFrame(measureFrame)
-    window.removeEventListener('scroll', schedule)
+    stopScroll()
     reduced.removeEventListener('change', measure)
   }
 }

@@ -163,6 +163,12 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       return
     }
     let d = distance()
+    // После поворота Chrome иногда продолжает нативный скролл даже
+    // при смене слайда. Не даём инерции выбрать второй слайд за тот же жест.
+    if (touchInside && touchUsed && Math.abs(d - step * (current + 1)) > 1) {
+      align(current)
+      d = step * (current + 1)
+    }
     // При возврате снизу один импульс может проскочить несколько слайдов.
     // Гасим его до вычисления индекса, не затрагивая переходы по якорям.
     const end = step * slides.length
@@ -177,6 +183,8 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
       if (!pinned || Math.abs(d - end) > 1) align(slides.length - 1)
       d = end
     }
+    // За пределами маски не переписываем --opening на каждом кадре.
+    if (d > end + 2 && previousDistance > end + 2 && !approaching) return
     if (d >= 0) loadPhotos()
     if (d < 0 && previousDistance < 0 && previousDistance !== -Infinity) return
     const open = d >= step - 2
@@ -305,6 +313,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     )
       return
     cancelAlignment()
+    touchInside = false
     approaching = event.deltaY > 0 && distance() < step - 2
     if (Math.abs(event.deltaY) < Math.abs(event.deltaX)) {
       // Не передаём Lenis вертикальную часть диагонального жеста на слайде.
@@ -422,6 +431,7 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     )
       return
     cancelAlignment()
+    touchInside = false
     returning = undefined
     const delta = ['ArrowDown', 'PageDown'].includes(event.key)
       ? 1
@@ -478,12 +488,13 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     'pointerdown',
     () => {
       approaching = false
+      touchInside = false
       returning = undefined
     },
     { signal },
   )
   window.addEventListener('touchstart', touchStart, { passive: true, signal })
-  window.addEventListener('touchmove', touchMove, {
+  root.addEventListener('touchmove', touchMove, {
     capture: true,
     passive: false,
     signal,

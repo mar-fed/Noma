@@ -22,6 +22,8 @@ export function bindLiquidScenes(root: HTMLElement) {
   const strip = root.querySelector<HTMLElement>('.liquid-strip')!
   const captions = [...root.querySelectorAll<HTMLElement>('.liquid-caption')]
   const first = strip.querySelector('img')!
+  const touch = matchMedia('(pointer: coarse)')
+  let nearby = false
   let direct = false
   let entered = false
   function openPhoto() {
@@ -72,7 +74,7 @@ export function bindLiquidScenes(root: HTMLElement) {
   }
   function update(time?: number) {
     frame = 0
-    if (width !== pin.clientWidth || alignFrame) return
+    if (reduced.matches || width !== pin.clientWidth || alignFrame) return
     const { top, bottom } = root.getBoundingClientRect()
     const target = clamp(-top, total)
     const delta = target - lastScroll
@@ -80,7 +82,15 @@ export function bindLiquidScenes(root: HTMLElement) {
     const scrolling =
       lenis?.isScrolling === 'smooth' &&
       (lenis.targetScroll - lenis.animatedScroll) * direction > 0.5
-    if (direct || !time || top >= window.innerHeight || bottom <= 0) {
+    // На тач-экране инерцией управляет браузер. Второй ограничитель
+    // скорости оставлял ленту позади sticky-секции при быстром свайпе.
+    if (
+      touch.matches ||
+      direct ||
+      !time ||
+      top >= window.innerHeight ||
+      bottom <= 0
+    ) {
       position = target
       lastTime = direction = offset = anchor = 0
     } else if (delta || (scrolling && target !== position)) {
@@ -99,6 +109,10 @@ export function bindLiquidScenes(root: HTMLElement) {
       const goal = target + offset * clamp(remaining / Math.max(1, span), 1)
       // Один предел скорости на всей ленте, без скачка при входе в маску.
       position = advanceAbout(position, goal, height, dt)
+      // На резком импульсе даже с мышью вся последняя сцена должна
+      // успеть пройти до снятия фиксации. Сужаем отставание у края.
+      const lag = Math.min(height * 0.45, remaining * 0.5)
+      position = Math.min(target + lag, Math.max(target - lag, position))
       // У Lenis есть кадры между соседними целыми координатами страницы.
       if (scrolling && position !== goal) schedule()
       lastTime = time
@@ -136,7 +150,7 @@ export function bindLiquidScenes(root: HTMLElement) {
   let scrollEngine: Lenis | undefined
   let unsubscribe: (() => void) | undefined
   function syncEdge() {
-    if (reduced.matches || document.hidden || !screenHeight) return
+    if (!nearby || reduced.matches || document.hidden || !screenHeight) return
     if (direct) {
       cancelAnimationFrame(frame)
       update()
@@ -145,6 +159,12 @@ export function bindLiquidScenes(root: HTMLElement) {
     softenEntrance(root.getBoundingClientRect().top)
   }
   function handleScroll() {
+    if (!nearby || reduced.matches) return
+    if (touch.matches) {
+      cancelAnimationFrame(frame)
+      update()
+      return
+    }
     const engine = Lenis.get(document.documentElement)
     if (engine !== scrollEngine) {
       unsubscribe?.()
@@ -354,6 +374,16 @@ export function bindLiquidScenes(root: HTMLElement) {
   )
   preload.observe(root)
 
+  const visibility = new IntersectionObserver(
+    ([entry]) => {
+      nearby = entry.isIntersecting
+      cancelAnimationFrame(frame)
+      update()
+    },
+    { rootMargin: '50% 0px' },
+  )
+  visibility.observe(root)
+
   first.addEventListener('load', openPhoto, { signal: input.signal })
   first.addEventListener(
     'animationend',
@@ -372,6 +402,7 @@ export function bindLiquidScenes(root: HTMLElement) {
     cancelAlign()
     observer.disconnect()
     preload.disconnect()
+    visibility.disconnect()
     cancelAnimationFrame(frame)
     cancelAnimationFrame(resizeFrame)
     unsubscribe?.()

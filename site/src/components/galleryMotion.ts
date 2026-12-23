@@ -1,4 +1,5 @@
 import Lenis from 'lenis'
+import { bindGallerySwipe } from './gallerySwipe'
 
 // Depth Gallery, Scroll.js и Gallery.js: 5 единиц глубины при 0.01 на пиксель.
 // Камера движется вместе со страницей. Сглаживание ввода выполняется один раз.
@@ -79,6 +80,7 @@ export function bindDepthGallery(root: HTMLElement) {
     const top = root.getBoundingClientRect().top
     const distance = top >= -1 ? 0 : top <= 1 - travel ? travel : -top
     savedDistance = top <= 1 && top >= -travel - 1 ? distance : undefined
+    pin.toggleAttribute('data-between', distance > 2 && distance < travel - 2)
     const pos = distance / step
     const initial = !previous
     const ticks = initial ? 1 : clamp((time - previous) * 0.06, 4)
@@ -138,7 +140,9 @@ export function bindDepthGallery(root: HTMLElement) {
     cancelAnimationFrame(alignFrame)
     alignFrame = 0
   }
+  const resetSwipe = bindGallerySwipe(root, step, last, reduced, signal)
   function measure() {
+    resetSwipe()
     const restore =
       savedDistance !== undefined &&
       (alignFrame ||
@@ -248,8 +252,8 @@ export function bindDepthGallery(root: HTMLElement) {
   // Lenis использует экспоненту с учётом времени кадра. Внутри галереи
   // получаем 0.08 на 60 Гц без второго фильтра после прокрутки.
   const lerp = -Math.log(1 - 0.08)
-  let touchY = 0
-  function move(event: WheelEvent | TouchEvent, delta: number) {
+
+  function move(event: WheelEvent, delta: number) {
     if (
       !visible ||
       !delta ||
@@ -295,23 +299,6 @@ export function bindDepthGallery(root: HTMLElement) {
               ? innerHeight
               : 1),
       )
-    },
-    capture,
-  )
-  window.addEventListener(
-    'touchstart',
-    (e) => {
-      touchY = e.touches[0].clientY
-    },
-    passive,
-  )
-  window.addEventListener(
-    'touchmove',
-    (e) => {
-      if (e.touches.length !== 1) return
-      const y = e.touches[0].clientY
-      move(e, (touchY - y) * 1.8)
-      touchY = y
     },
     capture,
   )

@@ -1,3 +1,4 @@
+import { nearbyScroll } from '../lib/nearbyScroll'
 import {
   useEffect,
   useRef,
@@ -230,7 +231,7 @@ function preservePosition(root: HTMLElement) {
     })
   })
   size.observe(root)
-  window.addEventListener('scroll', remember, { passive: true, signal })
+  const stopScroll = nearbyScroll(root, remember)
   for (const type of [
     'touchstart',
     'touchmove',
@@ -240,6 +241,7 @@ function preservePosition(root: HTMLElement) {
   ])
     window.addEventListener(type, cancel, { passive: true, signal })
   return () => {
+    stopScroll()
     controller.abort()
     size.disconnect()
     cancel()

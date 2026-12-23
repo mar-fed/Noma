@@ -1,3 +1,4 @@
+import { nearbyScroll } from '../lib/nearbyScroll'
 import { useLayoutEffect, useRef } from 'react'
 import orange from '../assets/intro/stone-1.webp'
 import grey from '../assets/intro/stone-2.webp'
@@ -7,7 +8,11 @@ import white from '../assets/intro/stone-5.webp'
 import { bindIntroPointer, type PointerEffect } from './introPointer'
 import './Intro.css'
 
-export default function Intro({ effect = 'depth' }: { effect?: PointerEffect }) {
+export default function Intro({
+  effect = 'depth',
+}: {
+  effect?: PointerEffect
+}) {
   const section = useRef<HTMLElement>(null)
   const title = useRef<HTMLHeadingElement>(null)
 
@@ -49,7 +54,7 @@ export default function Intro({ effect = 'depth' }: { effect?: PointerEffect }) 
     }
 
     update()
-    window.addEventListener('scroll', schedule, { passive: true })
+    const stopScroll = nearbyScroll(block, schedule)
     window.addEventListener('resize', schedule)
     reduced.addEventListener('change', schedule)
     const observer = new ResizeObserver(schedule)
@@ -57,7 +62,7 @@ export default function Intro({ effect = 'depth' }: { effect?: PointerEffect }) 
     return () => {
       cancelAnimationFrame(frame)
       observer.disconnect()
-      window.removeEventListener('scroll', schedule)
+      stopScroll()
       window.removeEventListener('resize', schedule)
       reduced.removeEventListener('change', schedule)
     }

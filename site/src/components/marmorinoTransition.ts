@@ -1,3 +1,5 @@
+import { nearbyScroll } from '../lib/nearbyScroll'
+
 // Зазор от видимого нижнего края вазы до верхней строки Marmorino.
 const gap = 150
 
@@ -78,14 +80,14 @@ export function bindMarmorinoTransition(
   for (const el of [about, scene, vase, block, title]) observer.observe(el)
   tabletLayout.addEventListener('change', measure)
   reduced.addEventListener('change', measure)
-  window.addEventListener('scroll', update, { passive: true })
+  const stopScroll = nearbyScroll(about, update)
   measure()
   return () => {
     observer.disconnect()
     cancelAnimationFrame(measureFrame)
     tabletLayout.removeEventListener('change', measure)
     reduced.removeEventListener('change', measure)
-    window.removeEventListener('scroll', update)
+    stopScroll()
     clear()
   }
 }
