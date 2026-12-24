@@ -22,5 +22,5 @@
       <path stroke-width=".5" d="M8 19 4 19 0 22M22 26 18 20 13 18M10 0 14 5 13 9 18 14"/>
     </g>
   </g>
-  <use xlink:href="#chip" fill="none" stroke="#615344" stroke-opacity=".72" stroke-width="1.8" stroke-linejoin="round"/>
+  <use xlink:href="#chip" fill="none" stroke="#615344" stroke-opacity=".72" stroke-width="1.2" stroke-linejoin="round"/>
 </svg>
