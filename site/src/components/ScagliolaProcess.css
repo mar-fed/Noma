@@ -81,10 +81,10 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .process-line {
-    clip-path: inset(-0.07em -0.14em -0.1em);
+    clip-path: inset(-0.07em -0.14em -0.2em);
   }
   .process-text:not([data-text]) .process-line > span {
-    transform: translateY(120%);
+    transform: translateY(130%);
   }
   .process-text[data-text]
     :is(h3, p:not([data-finished]))
@@ -95,7 +95,7 @@
 }
 @keyframes process-rise {
   from {
-    transform: translateY(120%);
+    transform: translateY(130%);
   }
   to {
     transform: translateY(0);

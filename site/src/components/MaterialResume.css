@@ -106,7 +106,7 @@
 
 .resume-line {
   display: block;
-  clip-path: inset(-0.1em -0.12em);
+  clip-path: inset(-0.1em -0.12em -0.2em);
 }
 
 .resume-line > span {
@@ -136,7 +136,7 @@
   }
 }
 
-/* Цифры 03 шире колонки. Оставляем запас справа при раскрытии строки. */
-.liquid-marble-resume .resume-copy > .resume-line:last-child {
-  clip-path: inset(-0.1em -0.3em -0.1em -0.12em);
+/* Парные цифры могут выходить за ширину колонки при дробном масштабе. */
+.resume-copy > .resume-line:last-child {
+  clip-path: inset(-0.1em -0.3em -0.2em -0.12em);
 }

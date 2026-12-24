@@ -148,10 +148,10 @@
 @keyframes line-enter {
   from {
     transform: translateY(var(--line-shift, 100%));
-    clip-path: inset(-3% -5% 105%);
+    clip-path: inset(-0.09em -5% 105%);
   }
   to {
     transform: translateY(0);
-    clip-path: inset(-3% -5% -40%);
+    clip-path: inset(-0.09em -5% -40%);
   }
 }

@@ -44,26 +44,13 @@ function canHover() {
 export default function Menu({ onEntered }: { onEntered?: () => void }) {
   const panel = useRef<HTMLElement>(null)
   const toggle = useRef<HTMLButtonElement>(null)
-  const resetTimer = useRef<number | undefined>(undefined)
   const [active, setActive] = useState<Section | null>(null)
   const [preview, setPreview] = useState<Section | null>(null)
   const [pending, setPending] = useState<Section | null>(null)
   const [open, setOpen] = useState(false)
   const displayed = pending ?? preview ?? active
 
-  function showPreview(section: Section) {
-    window.clearTimeout(resetTimer.current)
-    setPreview(section)
-  }
-
-  function resetPreview() {
-    // Allow the pointer to cross the gaps between staggered links.
-    window.clearTimeout(resetTimer.current)
-    resetTimer.current = window.setTimeout(() => setPreview(null), 120)
-  }
-
   function close() {
-    window.clearTimeout(resetTimer.current)
     setOpen(false)
   }
 
@@ -111,7 +98,6 @@ export default function Menu({ onEntered }: { onEntered?: () => void }) {
     document.addEventListener('pointerdown', outside)
     document.addEventListener('keydown', escape)
     return () => {
-      window.clearTimeout(resetTimer.current)
       root.style.overflow = overflow
       document.removeEventListener('pointerdown', outside)
       document.removeEventListener('keydown', escape)
@@ -164,7 +150,19 @@ export default function Menu({ onEntered }: { onEntered?: () => void }) {
           setPending(null)
         }}
       >
-        <nav id="main-navigation" inert={!open} aria-label="Main">
+        <nav
+          id="main-navigation"
+          inert={!open}
+          aria-label="Main"
+          onPointerLeave={(event) => {
+            // Промежутки между ссылками и картинкой входят в одну область.
+            if (open && event.pointerType === 'mouse') setPreview(null)
+          }}
+          onBlur={(event) => {
+            if (open && !event.currentTarget.contains(event.relatedTarget))
+              setPreview(null)
+          }}
+        >
           {displayed && (
             <>
               <div className="menu-links">
@@ -174,15 +172,11 @@ export default function Menu({ onEntered }: { onEntered?: () => void }) {
                     href={'#' + section.id}
                     onPointerEnter={(event) => {
                       if (event.pointerType === 'mouse' && canHover())
-                        showPreview(section)
+                        setPreview(section)
                     }}
-                    onPointerLeave={resetPreview}
                     onFocus={(event) => {
                       if (event.target.matches(':focus-visible') && canHover())
-                        showPreview(section)
-                    }}
-                    onBlur={() => {
-                      if (open) setPreview(null)
+                        setPreview(section)
                     }}
                     onClick={(event) => {
                       event.preventDefault()

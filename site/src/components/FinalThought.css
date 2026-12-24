@@ -39,7 +39,7 @@
 .final-thought :is(h2, p) > span {
   display: block;
   white-space: nowrap;
-  clip-path: inset(-0.055em -0.14em -0.065em);
+  clip-path: inset(-0.055em -0.14em -0.16em);
 }
 .final-thought h2 > span:first-child {
   height: calc(25 * var(--mobile) + 41 * var(--tablet) + 63 * var(--desktop));
@@ -79,7 +79,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   .final-thought :is(h2, p):not([data-shown]) span > span {
-    transform: translateY(120%);
+    transform: translateY(130%);
   }
   .final-thought [data-shown] span > span {
     animation: thought-rise var(--entrance);
@@ -93,7 +93,7 @@
 }
 @keyframes thought-rise {
   from {
-    transform: translateY(120%);
+    transform: translateY(130%);
   }
   to {
     transform: translateY(0);

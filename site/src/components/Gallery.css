@@ -137,7 +137,7 @@
   opacity: 0.5;
 }
 .depth-slide :is(h3, dt, dd) {
-  clip-path: inset(-0.1em -0.16em);
+  clip-path: inset(-0.1em -0.16em -0.16em);
 }
 .depth-slide span {
   display: block;

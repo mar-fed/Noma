@@ -54,7 +54,7 @@
 }
 .footer__caption {
   display: block;
-  overflow: clip;
+  clip-path: inset(-0.08em -0.12em -0.15em);
 }
 .footer__caption span {
   display: block;
@@ -128,7 +128,7 @@
     opacity: 0;
   }
   .footer__caption:not([data-shown]) span {
-    transform: translateY(110%);
+    transform: translateY(120%);
   }
   .footer__item[data-shown] .footer__art {
     animation: footer-art var(--entrance);
@@ -175,7 +175,7 @@
 }
 @keyframes footer-caption {
   from {
-    transform: translateY(110%);
+    transform: translateY(120%);
   }
   to {
     transform: translateY(0);
