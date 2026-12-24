@@ -182,11 +182,6 @@ export function bindLiquidScenes(root: HTMLElement) {
 
   function render(top: number) {
     softenEntrance(top)
-    // Порог считаем по неподвижной границе секции, без смещения самой маски.
-    if (!entered && top <= window.innerHeight - screenHeight * 0.6) {
-      entered = true
-      openPhoto()
-    }
     let slides = 0
     for (const paint of draw) slides += paint(position, top)
     // На дробной координате окна WebKit показывает край второго снимка
@@ -395,6 +390,19 @@ export function bindLiquidScenes(root: HTMLElement) {
   )
   preload.observe(root)
 
+  // Следим за самой рамкой с учётом её смещения при входе от скульптуры.
+  const revealAt = 0.1
+  const reveal = new IntersectionObserver(
+    (entries) => {
+      if (!entries.some((entry) => entry.intersectionRatio >= revealAt)) return
+      reveal.disconnect()
+      entered = true
+      openPhoto()
+    },
+    { threshold: revealAt },
+  )
+  reveal.observe(mask)
+
   const visibility = new IntersectionObserver(
     ([entry]) => {
       nearby = entry.isIntersecting
@@ -427,6 +435,7 @@ export function bindLiquidScenes(root: HTMLElement) {
     cancelAlign()
     observer.disconnect()
     preload.disconnect()
+    reveal.disconnect()
     visibility.disconnect()
     cancelAnimationFrame(frame)
     cancelAnimationFrame(resizeFrame)

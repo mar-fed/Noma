@@ -1,0 +1,19 @@
+/* Сам указатель рисует браузер. Холст нужен только для следа. */
+@media (any-pointer: fine) {
+  #root,
+  #root :is(a, button) {
+    cursor:
+      url('./assets/cursor-marble.svg') 0 0,
+      url('./assets/cursor-marble.png') 0 0,
+      auto;
+  }
+}
+
+.marble-trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 11;
+  pointer-events: none;
+}

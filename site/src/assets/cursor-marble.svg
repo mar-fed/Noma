@@ -1,0 +1,25 @@
+<svg width="22" height="21" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 36 34">
+  <defs>
+    <radialGradient id="stone" cx=".32" cy=".22" r=".82">
+      <stop stop-color="#f0ece7"/>
+      <stop offset=".56" stop-color="#f0ece7"/>
+      <stop offset=".84" stop-color="#d7ccbf"/>
+      <stop offset="1" stop-color="#b4a595"/>
+    </radialGradient>
+    <clipPath id="edge">
+      <path d="M0 0 36 18 10 34Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <path fill="url(#stone)" d="M0 0h36v34H0z"/>
+    <path fill="#f0ece7" opacity=".6" d="M0 0 36 18 15 12Z"/>
+    <path fill="#847665" opacity=".21" d="M36 18 10 34 15 25Z"/>
+    <path fill="#aa9987" opacity=".26" d="M5 30 11 22 12 15 18 13 20 9 31 3 22 11 19 15 14 16 13 22Z"/>
+    <g stroke="#998977" stroke-linejoin="round" fill="none">
+      <path stroke-width="1.1" opacity=".75" d="M5 31 12 22 13 16 18 14 21 10 30 4"/>
+      <path stroke-width=".7" d="M12 21 8 18 5 12 0 10M20 11 24 12 28 10 36 11M19 35 22 26 29 23 36 15"/>
+      <path stroke-width=".5" d="M8 19 4 19 0 22M22 26 18 20 13 18M10 0 14 5 13 9 18 14"/>
+    </g>
+  </g>
+  <path d="M0 0 36 18 10 34Z" fill="none" stroke="#615344" stroke-opacity=".72" stroke-width="1.8" stroke-linejoin="round"/>
+</svg>

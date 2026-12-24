@@ -1,0 +1,183 @@
+.footer {
+  --edge: calc(16 * var(--mobile) + 20 * var(--tablet) + 40 * var(--desktop));
+  --row: calc(266 * var(--tablet) + 422 * var(--desktop));
+  --caption: calc(22 * var(--tablet) + 26 * var(--desktop));
+  --mark: calc((100vw - 2 * var(--edge)) * 19 / 92);
+  --credits: calc(12 * var(--tablet) + 16 * var(--desktop));
+  --bottom: calc(var(--mark) + 20 * var(--unit) + 1.1 * var(--credits));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  min-height: 100svh;
+  padding: calc(313 * var(--tablet) + 243 * var(--desktop)) var(--edge)
+    calc(10 * var(--unit));
+  background: white;
+  text-align: center;
+}
+.footer nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: calc(60 * var(--tablet) + 184 * var(--desktop));
+  /* В конце страницы оставляем видимую часть скульптур ниже меню.
+     В низком окне сохраняем минимальный промежуток и обычную прокрутку. */
+  margin-bottom: clamp(
+    40 * var(--unit),
+    100svh - var(--bottom) - var(--row) - var(--caption) - 80px,
+    240 * var(--tablet) + 215 * var(--desktop)
+  );
+}
+.footer__item {
+  display: block;
+  width: calc(230 * var(--tablet) + 366 * var(--desktop));
+  font-size: calc(18 * var(--tablet) + 22 * var(--desktop));
+  line-height: var(--caption);
+  letter-spacing: -0.02em;
+}
+.footer__item:nth-child(2) {
+  --delay: 100ms;
+  width: calc(148 * var(--tablet) + 235 * var(--desktop));
+}
+.footer__item:nth-child(3) {
+  --delay: 200ms;
+  width: calc(230 * var(--tablet) + 371 * var(--desktop));
+}
+.footer__art {
+  display: grid;
+  place-items: center;
+  height: var(--row);
+}
+.footer__art img {
+  width: 100%;
+  max-width: none;
+}
+.footer__caption {
+  display: block;
+  overflow: clip;
+}
+.footer__caption span {
+  display: block;
+}
+.footer__logo {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 92 / 19;
+}
+.footer__logo video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 23%;
+  background: var(--color-beige);
+  mask: url('../assets/footer-logo.svg') center / 100% 100% no-repeat;
+}
+.footer__credits {
+  display: flex;
+  justify-content: space-between;
+  margin-top: calc(10 * var(--unit));
+  color: #686868;
+  font-size: var(--credits);
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+}
+@media (width < 48rem) {
+  .footer {
+    --credits: calc(9px + 3 * var(--tablet));
+    --caption: max(17px, 19 * var(--mobile) + 22 * var(--tablet));
+    --stack: calc(
+      584 * var(--mobile) + 781 * var(--tablet) + 3 * var(--caption)
+    );
+    padding-top: calc(105 * var(--mobile) + 155 * var(--tablet));
+  }
+  .footer nav {
+    flex-direction: column;
+    gap: calc(16 * var(--mobile) + 26 * var(--tablet));
+    margin-bottom: clamp(
+      28 * var(--unit),
+      100svh - var(--bottom) - var(--stack) - 68px,
+      60 * var(--mobile) + 100 * var(--tablet)
+    );
+  }
+  .footer__item {
+    width: calc(161 * var(--mobile) + 230 * var(--tablet));
+    font-size: max(14px, 16 * var(--mobile) + 18 * var(--tablet));
+  }
+  .footer__item:nth-child(2) {
+    width: calc(114 * var(--mobile) + 148 * var(--tablet));
+  }
+  .footer__item:nth-child(3) {
+    width: calc(187 * var(--mobile) + 234 * var(--tablet));
+  }
+  .footer__item:nth-child(n) {
+    --delay: 0ms;
+  }
+  .footer__art {
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .footer__item:nth-child(2) .footer__art {
+    aspect-ratio: 114 / 204;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .footer__item:not([data-shown]) .footer__art {
+    opacity: 0;
+  }
+  .footer__caption:not([data-shown]) span {
+    transform: translateY(110%);
+  }
+  .footer__item[data-shown] .footer__art {
+    animation: footer-art var(--entrance);
+    animation-delay: var(--delay, 0ms);
+  }
+  .footer__caption[data-shown] span {
+    animation: footer-caption var(--entrance);
+  }
+  .footer__art img {
+    transition: scale 600ms cubic-bezier(0.34, 0, 0.16, 1);
+  }
+  @supports (animation-timeline: view()) {
+    .footer__item {
+      view-timeline-name: --sculpture;
+    }
+    .footer__art img {
+      animation: footer-parallax linear both;
+      animation-timeline: --sculpture;
+    }
+  }
+  @media (hover: hover) {
+    .footer__item:hover img {
+      scale: 1.05;
+    }
+  }
+}
+@keyframes footer-parallax {
+  from {
+    translate: 0 4%;
+  }
+  to {
+    translate: 0 -3%;
+  }
+}
+@keyframes footer-art {
+  from {
+    opacity: 0;
+    transform: translateY(12%);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+@keyframes footer-caption {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

@@ -1,0 +1,101 @@
+.final-thought {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100svh;
+  gap: calc(25 * var(--mobile) + 30 * (var(--tablet) + var(--desktop)));
+  overflow: clip;
+  text-align: center;
+  color: white;
+  background: #8d8781;
+}
+.final-thought video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -1;
+}
+.final-thought h2 {
+  font-size: calc(
+    24 * var(--mobile) + 40 * var(--tablet) + 60 * var(--desktop)
+  );
+  line-height: calc(
+    24.96 * var(--mobile) + 40 * var(--tablet) + 60 * var(--desktop)
+  );
+  font-weight: 400;
+  letter-spacing: -0.04em;
+}
+.final-thought p {
+  font-size: min(3.08vw, var(--body-main-size));
+  line-height: 1.1;
+  letter-spacing: -0.6px;
+  opacity: 0.7;
+}
+.final-thought :is(h2, p) > span {
+  display: block;
+  white-space: nowrap;
+  clip-path: inset(-0.055em -0.14em -0.065em);
+}
+.final-thought h2 > span:first-child {
+  height: calc(25 * var(--mobile) + 41 * var(--tablet) + 63 * var(--desktop));
+}
+.final-thought h2 > span:nth-child(2) {
+  height: calc(23 * var(--mobile) + 38 * var(--tablet) + 62 * var(--desktop));
+}
+.final-thought h2 > span:last-child {
+  height: calc(27 * var(--mobile) + 45 * var(--tablet) + 67 * var(--desktop));
+}
+.final-thought p > span {
+  height: 1.125em;
+}
+.final-thought span > span {
+  display: block;
+}
+@media (width < 48rem) {
+  .final-thought p {
+    opacity: 0.9;
+  }
+}
+/* Низкие окна в альбомной ориентации. Оставляем текст между камнями. */
+@media (orientation: landscape) and (height < 38rem) {
+  .final-thought {
+    gap: 3svh;
+  }
+  .final-thought h2 {
+    font-size: min(5.6svh, 4.4vw);
+    line-height: 1.04;
+  }
+  .final-thought h2 > span:nth-child(n) {
+    height: 1.06em;
+  }
+  .final-thought p {
+    font-size: clamp(11px, 2.9svh, 14px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .final-thought :is(h2, p):not([data-shown]) span > span {
+    transform: translateY(120%);
+  }
+  .final-thought [data-shown] span > span {
+    animation: thought-rise var(--entrance);
+  }
+  .final-thought [data-shown] > span:nth-child(2) > span {
+    animation-delay: 100ms;
+  }
+  .final-thought [data-shown] > span:nth-child(3) > span {
+    animation-delay: 200ms;
+  }
+}
+@keyframes thought-rise {
+  from {
+    transform: translateY(120%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}

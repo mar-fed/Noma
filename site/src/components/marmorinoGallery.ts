@@ -482,14 +482,23 @@ export function bindGallery(root: HTMLElement, pin: HTMLElement) {
     passive: false,
     signal,
   })
+  // scrollend бывает и посреди свайпа при выравнивании через scrollTo.
+  function resetGesture() {
+    approaching = false
+    touchInside = false
+    returning = undefined
+  }
+  window.addEventListener('pointerdown', resetGesture, { signal })
+  // После pointerdown приходит touchstart. При переходе по ссылке это
+  // касание не должно возвращать страницу на последний слайд Polishing.
   window.addEventListener(
-    // scrollend бывает и посреди свайпа при выравнивании через scrollTo.
-    // Старую инерцию отпускаем только с началом следующего ввода.
-    'pointerdown',
-    () => {
-      approaching = false
-      touchInside = false
-      returning = undefined
+    'click',
+    (event) => {
+      if (
+        event.target instanceof Element &&
+        event.target.closest('a[href^="#"]')
+      )
+        resetGesture()
     },
     { signal },
   )

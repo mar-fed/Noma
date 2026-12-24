@@ -22,8 +22,8 @@
     touch-action: pan-x pinch-zoom;
   }
 }
-/* Пока Gallery последняя, оставляем место для проверки выхода. */
-main:has(> .depth-gallery:last-child)::after {
+/* Место для проверки выхода на отдельной странице сравнения. */
+.gallery-test-controls + main:has(> .depth-gallery:last-child)::after {
   content: '';
   display: block;
   height: 100svh;

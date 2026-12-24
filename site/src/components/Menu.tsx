@@ -22,6 +22,7 @@ function currentSection() {
     ['scagliola-resume', 'scagliola'],
     ['liquid-marble-mask', 'liquid-marble'],
     ['liquid-marble-resume', 'liquid-marble'],
+    ['final-thought', 'gallery'],
   ]) {
     const process = document.getElementById(id)?.getBoundingClientRect()
     if (process && process.top <= middle && process.bottom > middle)
