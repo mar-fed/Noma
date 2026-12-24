@@ -254,9 +254,9 @@ canvas {
 }
 [data-mode='Sand'] .point {
   /* Совмещаем верхнюю левую вершину с точкой клика. */
-  translate: 50% 50%;
-  width: 22px;
-  height: 21px;
+  translate: calc(50% - 1px) calc(50% - 1px);
+  width: 21px;
+  height: 22px;
   border-radius: 0;
   background: url('./assets/cursor-marble.svg') center / contain no-repeat;
   box-shadow: none;

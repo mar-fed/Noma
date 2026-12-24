@@ -3,8 +3,8 @@
   #root,
   #root :is(a, button) {
     cursor:
-      url('./assets/cursor-marble.svg') 0 0,
-      url('./assets/cursor-marble.png') 0 0,
+      url('./assets/cursor-marble.svg') 1 1,
+      url('./assets/cursor-marble.png') 1 1,
       auto;
   }
 }
